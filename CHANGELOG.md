@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen an der Lese-Lern-App. Neueste Version oben.
 
+## [1.8] – 2026-12-20
+
+### Behoben
+- „Hör mal“ blieb auf dem iPad stumm. Ursache: iOS lässt eine Webseite erst von selbst sprechen, wenn die Sprachausgabe einmal durch Antippen ausgelöst wurde.
+  - Beim Antippen von „Vorlesen“ bzw. „Echt oder Quatsch“ sagt die App „Los geht's!“ und schaltet damit die Sprachausgabe frei.
+  - Startet die Stimme nicht innerhalb von 1,5 Sekunden, versucht die App es ein zweites Mal.
+  - Bleibt sie stumm, wird der Knopf zu 🔊 „Tippe hier“; Antippen liest das Wort vor.
+  - Längere Pause nach dem Beenden des Zuhörens, bevor die App spricht.
+
+### Erkennung
+- Wörter bis fünf Buchstaben: Es darf kein Buchstabe fehlen oder dazukommen, erlaubt ist nur der Tausch ähnlicher Laute („Torte“ ≠ „Tore“).
+- Regressionstest um die Fälle aus dem v1.7-Test erweitert (49 Fälle).
+
 ## [1.7] – 2026-12-20
 
 ### Erkennung (genauer, geprüft gegen alle bisherigen Diagnose-Protokolle)

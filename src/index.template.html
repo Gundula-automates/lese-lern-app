@@ -76,6 +76,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .mic.hoert small{color:#15803d}
 .mic.spricht{background:#fff;pointer-events:none}
 .mic.spricht small{color:var(--grau)}
+.mic.tipp{background:#fff;box-shadow:0 0 0 4px #60a5fa,0 3px 10px rgba(0,0,0,.18)}
+.mic.tipp small{color:#1d4ed8}
 .links{display:flex;gap:12px;align-items:center}
 #pause .box{text-align:center}
 #pause .gross{font-size:72px;margin:6px 0}
@@ -387,24 +389,55 @@ function stimmeWaehlen() {
   stimme = de.find(v => /de-DE/i.test(v.lang) && v.localService) || de.find(v => /de-DE/i.test(v.lang)) || de[0] || null;
 }
 if (window.speechSynthesis) { stimmeWaehlen(); speechSynthesis.onvoiceschanged = stimmeWaehlen; }
-// Liefert "gesprochen", "stumm" (Safari hat nicht angefangen) oder "Ton aus"
+// Liefert "gesprochen", "gesprochen (2. Versuch)", "stumm" (Safari hat nicht angefangen) oder "Ton aus".
+// speechSynthesis.speak() wird synchron aufgerufen, damit es innerhalb eines Antippens zählt (iOS).
+const NACHFASSEN_MS = 1500;
 function sprich(text, tempo) {
   return new Promise(resolve => {
     if (!stand.ton || !window.speechSynthesis) return resolve("Ton aus");
     // Hängende Warteschlange leeren, sonst bleibt Safari manchmal stumm
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     if (speechSynthesis.paused) speechSynthesis.resume();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "de-DE"; if (stimme) u.voice = stimme;
-    u.rate = tempo || 0.8; u.pitch = 1.05;
-    let fertig = false, gestartet = false;
-    const ende = () => { if (!fertig) { fertig = true; resolve(gestartet ? "gesprochen" : "stumm"); } };
+    let fertig = false, gestartet = false, versuch = 1;
+    const ende = () => { if (!fertig) { fertig = true; resolve(!gestartet ? "stumm" : versuch > 1 ? "gesprochen (2. Versuch)" : "gesprochen"); } };
+    const sag = () => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE"; if (stimme) u.voice = stimme;
+      u.rate = tempo || 0.8; u.pitch = 1.05;
+      u.onstart = () => { gestartet = true; };
+      u.onend = () => { if (gestartet) ende(); };
+      u.onerror = () => { if (gestartet || versuch > 1) ende(); };
+      sprich.letzte = u;   // Safari verliert sonst gelegentlich das Objekt und meldet nie „fertig“
+      speechSynthesis.speak(u);
+    };
+    sag();
+    // Nachfassen: hat die Stimme nicht angefangen, einmal neu versuchen
+    setTimeout(() => {
+      if (fertig || gestartet) return;
+      versuch = 2; speechSynthesis.cancel(); sag();
+      setTimeout(() => { if (!gestartet) ende(); }, NACHFASSEN_MS);
+    }, NACHFASSEN_MS);
+    setTimeout(ende, 2 * NACHFASSEN_MS + 4000 + text.length * 250);
+  });
+}
+// iOS lässt eine Seite erst von selbst sprechen, wenn die Stimme einmal durch Antippen ausgelöst wurde
+let stimmeFreigeschaltet = false;
+async function stimmeFreischalten() {
+  if (stimmeFreigeschaltet || !stand.ton || !window.speechSynthesis) return;
+  stimmeFreigeschaltet = true;
+  // Ohne Nachfassen: startet die Stimme nicht sofort, geht es trotzdem gleich los
+  const ergebnis = await new Promise(fertig => {
+    const u = new SpeechSynthesisUtterance("Los geht's!");
+    u.lang = "de-DE"; if (stimme) u.voice = stimme; u.rate = 0.9; u.pitch = 1.05;
+    let gestartet = false;
     u.onstart = () => { gestartet = true; };
-    u.onend = ende; u.onerror = ende;
-    setTimeout(ende, 4000 + text.length * 250);
-    sprich.letzte = u;   // Safari verliert sonst gelegentlich das Objekt und meldet nie „fertig“
+    u.onend = u.onerror = () => fertig(gestartet ? "gesprochen" : "stumm");
+    setTimeout(() => { if (!gestartet) fertig("stumm"); }, 1200);
+    setTimeout(() => fertig("gesprochen"), 3000);
+    sprich.letzte = u;
     speechSynthesis.speak(u);
   });
+  diagnoseZeile("🔊 „Los geht's!“  " + ergebnis + " (Freischalten)");
 }
 // Nur für die Stimme: einzelne Silben lautgetreu schreiben, damit „ei“ nicht wie „e“ klingt
 function silbeSprechbar(s) { return s.toLowerCase().replace(/ei/g, "ai"); }
@@ -460,14 +493,17 @@ const erkennung = {
 function zeigeMic() {
   const m = document.getElementById("micKnopf");
   // Spricht die App gerade vor, ist das Kind nicht dran: 🔊 statt grünem Mikrofon
-  const spricht = !!(aktuelleUebung && aktuelleUebung.art === "vorlesen" && aktuelleUebung.hoertNicht);
+  const tipp = !!(aktuelleUebung && aktuelleUebung.art === "vorlesen" && aktuelleUebung.wartetAufTipp);
+  const spricht = !tipp && !!(aktuelleUebung && aktuelleUebung.art === "vorlesen" && aktuelleUebung.hoertNicht);
+  m.classList.toggle("tipp", tipp);
   const hoert = !spricht && (erkennung.laeuft || erkennung.neustartLaeuft);
   m.classList.toggle("spricht", spricht);
   m.classList.toggle("hoert", hoert);
-  m.classList.toggle("aus", !spricht && !hoert);
-  document.getElementById("micIcon").textContent = spricht ? "🔊" : "🎤";
-  document.getElementById("micText").textContent = spricht ? "Hör gut zu" : hoert ? "Ich höre zu" : "Tippe hier";
+  m.classList.toggle("aus", !tipp && !spricht && !hoert);
+  document.getElementById("micIcon").textContent = tipp || spricht ? "🔊" : "🎤";
+  document.getElementById("micText").textContent = tipp ? "Tippe hier" : spricht ? "Hör gut zu" : hoert ? "Ich höre zu" : "Tippe hier";
   const st = document.getElementById("statusV");
+  if (aktuelleUebung && aktuelleUebung.art === "vorlesen" && tipp) { st.textContent = "Tippe auf 🔊, dann hörst du es."; return; }
   if (!aktuelleUebung || aktuelleUebung.art !== "vorlesen" || spricht) return;   // „Hör mal …“ stehen lassen
   if (erkennung.fehler === "fehlt") st.textContent = "Spracherkennung nicht verfügbar. Ein Erwachsener bestätigt mit „✓ richtig“.";
   else if (erkennung.fehler === "service-not-allowed") st.textContent = "Spracherkennung gesperrt: Bitte Siri einschalten und die App im Safari-Fenster öffnen.";
@@ -520,9 +556,10 @@ function passt(gehoert, ziel) {
     if (z.length <= 3) return klasse(ohneHauch(t, z)) === klasse(z);
     // so viele Vokalgruppen wie das Ziel: eine einzelne Silbe („Mit“) gilt nicht als ganzes Wort („Mitte“)
     const vg = x => (x.match(/[aeiouäöü]+/g) || []).length;
-    const erlaubt = z.length <= 5 ? 1 : 2;   // „Ernte“ ≠ „Ende“
+    // bis fünf Buchstaben: nur ähnliche Laute tauschen, nichts weglassen oder dazu („Torte“ ≠ „Tore“, „Ernte“ ≠ „Ende“)
+    if (z.length <= 5) return klasse(ohneHauch(t, z)) === klasse(z);
     const anlaut = klasse(ohneHauch(t, z))[0] === klasse(z)[0];   // der Anlaut muss stimmen („Passe“ ≠ „Tasse“)
-    return anlaut && vg(t) >= vg(z) && Math.abs(t.length - z.length) <= 1 && lev(t, z) <= erlaubt;
+    return anlaut && vg(t) >= vg(z) && Math.abs(t.length - z.length) <= 1 && lev(t, z) <= 2;
   });
 }
 
@@ -618,7 +655,7 @@ function lob(x, y) {
 let aktuelleUebung = null;
 function aufgabeStoppen() {
   const u = aktuelleUebung; if (!u) return;
-  clearTimeout(u.timer); u.gesperrt = true; u.hoertNicht = false;
+  clearTimeout(u.timer); u.gesperrt = true; u.hoertNicht = false; u.wartetAufTipp = null;
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
 function beendeUebung() {
@@ -668,7 +705,7 @@ function pfeilVor(sichtbar) {
 function pausieren() {
   const u = aktuelleUebung; if (!u || u.amEnde || u.pausiert) return;
   u.pausiert = true; u.ladung++;
-  clearTimeout(u.timer); u.gesperrt = true; u.hoertNicht = false;
+  clearTimeout(u.timer); u.gesperrt = true; u.hoertNicht = false; u.wartetAufTipp = null;
   if (window.speechSynthesis) speechSynthesis.cancel();
   erkennung.stoppen();
   oeffne("pause");
@@ -745,7 +782,7 @@ const STILLE_MS = 12000;
 function stilleUhr(u) { clearTimeout(u.timer); u.timer = setTimeout(nichtErkannt, STILLE_MS); }
 function ladeVorlesen(e) {
   const u = aktuelleUebung;
-  u.eintrag = e; u.silbe = 0; u.versuche = 0; u.hilfeGenutzt = false; u.fehlversuchFinal = 0; u.gesperrt = false; u.uebersprungen = false; u.vorgelesen = false; u.hoertNicht = false; u.etwasGehoert = false;
+  u.eintrag = e; u.silbe = 0; u.versuche = 0; u.hilfeGenutzt = false; u.fehlversuchFinal = 0; u.gesperrt = false; u.uebersprungen = false; u.vorgelesen = false; u.hoertNicht = false; u.etwasGehoert = false; u.wartetAufTipp = null;
   u.hilfe = stand.stufe === 2 && e.silben.length > 1;
   u.statusText = u.hilfe ? "Lies die erste Silbe." : "Lies vor.";
   u.basisAufgabe = merkeBasis(); u.basisSilbe = u.basisAufgabe;
@@ -877,12 +914,19 @@ async function vorsprechen(u, ...teile) {
   clearTimeout(u.timer);
   erkennung.stoppen(); zeigeMic();
   const ladung = u.ladung;
-  await new Promise(r => setTimeout(r, 300));
+  await new Promise(r => setTimeout(r, 800));   // iOS braucht einen Moment, bis das Audio vom Mikrofon zurückschaltet
   if (aktuelleUebung !== u || u.ladung !== ladung) return;
   for (const [text, tempo] of teile) {
     const ergebnis = await sprich(text, tempo);
     diagnoseZeile("🔊 „" + text + "“  " + ergebnis);
     if (aktuelleUebung !== u || u.ladung !== ladung) return;
+    if (ergebnis === "stumm") {
+      // Rückfall: Safari spricht nicht von selbst. Antippen löst die Stimme zuverlässig aus.
+      const inhalt = teile.filter(([t]) => t !== "Hör mal.");
+      await new Promise(weiter => { u.wartetAufTipp = { inhalt, weiter }; zeigeMic(); });
+      if (aktuelleUebung !== u || u.ladung !== ladung) return;
+      break;
+    }
   }
   await new Promise(r => setTimeout(r, 500));
   if (aktuelleUebung !== u || u.ladung !== ladung) return;
@@ -913,8 +957,14 @@ document.getElementById("wortE").addEventListener("click", () => {
   const u = aktuelleUebung; if (!u || u.art !== "eq") return;
   sprich(u.eintrag.wort, TEMPO_ANTIPPEN);
 });
-document.getElementById("micKnopf").addEventListener("click", () => {
+document.getElementById("micKnopf").addEventListener("click", async () => {
   const u = aktuelleUebung; if (!u) return;
+  if (u.wartetAufTipp) {
+    const { inhalt, weiter } = u.wartetAufTipp; u.wartetAufTipp = null; zeigeMic();
+    for (const [text, tempo] of inhalt) diagnoseZeile("🔊 „" + text + "“  " + await sprich(text, tempo) + " (angetippt)");
+    weiter();
+    return;
+  }
   erkennung.fehler = null;
   erkennung.stoppen();
   setTimeout(() => { if (aktuelleUebung === u && !u.gesperrt) zuhoeren(); }, 150);
@@ -957,8 +1007,8 @@ document.getElementById("eqEcht").addEventListener("click", ev => antwortEQ(true
 document.getElementById("eqQuatsch").addEventListener("click", ev => antwortEQ(false, ev.currentTarget));
 
 /* ---------- Knöpfe Start ---------- */
-document.getElementById("wahlVorlesen").addEventListener("click", () => rundeStarten("vorlesen"));
-document.getElementById("wahlEQ").addEventListener("click", () => rundeStarten("eq"));
+document.getElementById("wahlVorlesen").addEventListener("click", async () => { await stimmeFreischalten(); rundeStarten("vorlesen"); });
+document.getElementById("wahlEQ").addEventListener("click", async () => { await stimmeFreischalten(); rundeStarten("eq"); });
 document.getElementById("nochmal").addEventListener("click", ev => rundeStarten(ev.currentTarget.dataset.art || "vorlesen"));
 document.querySelectorAll("[data-heim]").forEach(b => b.addEventListener("click", startAnzeigen));
 function tonUmschalten() { stand.ton = !stand.ton; if (!stand.ton && window.speechSynthesis) speechSynthesis.cancel(); speichern(); tonSymbol(); }

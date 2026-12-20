@@ -72,13 +72,13 @@ CHANGELOG.md                Änderungen je Version
 tests/erkennung.test.js     Regressionstest der Erkennung (echte Verhörer aus iPad-Tests)
 ```
 
-Bauen: `python3 build.py "1.7 (2026-12-20)"`
+Bauen: `python3 build.py "1.8 (2026-12-20)"`
 
 ## Versionen
 
 | Phase | Version | Stand |
 |---|---|---|
-| 1 | 1.7 | in Erprobung auf dem iPad |
+| 1 | 1.8 | in Erprobung auf dem iPad |
 
 Alle Änderungen je Version stehen im [CHANGELOG](CHANGELOG.md).
 

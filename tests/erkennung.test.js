@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 // Regressionstest der Spracherkennungs-Wertung: echte Verhörer aus den Diagnose-Protokollen der iPad-Tests
-// (v1.4–v1.6), durch den echten Ablauf der App geschickt. Aufruf: node tests/erkennung.test.js (benötigt Playwright)
+// (v1.4–v1.7), durch den echten Ablauf der App geschickt. Aufruf: node tests/erkennung.test.js (benötigt Playwright)
 const FAELLE = [
   // [Wort, Schritt (0 = erste Silbe, 1 = zusammen, 'w' = ohne Silbenhilfe), gehört, erwartet]
   ['Mi','w','Nie',false], ['Mi','w','Wie',false], ['Mi','w','Mi',true], ['Do','w','Do',true], ['Do','w','Dose',true],
@@ -15,6 +15,8 @@ const FAELLE = [
   ['Torte',1,'Tochter',false], ['Torte',0,'Tor',true], ['Torte',1,'Torte',true], ['Toni',1,'Toni',true], ['Anna',1,'Anna',true],
   ['Timo',1,'Timo',true], ['eine',1,'Nein',false], ['eine',0,'Hi',true], ['eine',1,'eine',true], ['Udo',1,'Udo',true], ['Udo',1,'Ute',false],
   ['Tomate',2,'te',true], ['Tomate',1,'Toma',true],
+  // v1.7-Test
+  ['Torte',1,'Tore',false], ['Torte',0,'1000',false], ['Toni',1,'Toni',true], ['Sei','w','C',false], ['Sei','w','CD',false], ['Sei','w','Sei',true],
 ];
 (async () => {
   const b = await chromium.launch();
@@ -27,7 +29,7 @@ const FAELLE = [
     window.__say = (alts, fin) => { const r = __recs[__recs.length-1]; const res=alts.map(t=>({transcript:t})); res.isFinal=!!fin; r.onresult({resultIndex:0, results:[res]}); };
   });
   await p.goto('file://' + path.resolve(__dirname, '../index.html')); await p.click('#datenschutzOk');
-  await p.click('#wahlVorlesen'); await p.waitForTimeout(200);
+  await p.click('#wahlVorlesen'); await p.waitForFunction(() => window.aktuelleUebung || (typeof aktuelleUebung !== 'undefined' && aktuelleUebung), null, { timeout: 5000 });
   let fehler = 0;
   for (const [wort, schritt, gehoert, erwartet] of FAELLE) {
     const res = await p.evaluate(async ([wort, schritt, gehoert]) => {
