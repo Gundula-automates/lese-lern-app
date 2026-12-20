@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 // Regressionstest der Spracherkennungs-Wertung: echte Verhörer aus den Diagnose-Protokollen der iPad-Tests
-// (v1.4–v1.7), durch den echten Ablauf der App geschickt. Aufruf: node tests/erkennung.test.js (benötigt Playwright)
+// (v1.4–v1.8), durch den echten Ablauf der App geschickt. Aufruf: node tests/erkennung.test.js (benötigt Playwright)
 const FAELLE = [
   // [Wort, Schritt (0 = erste Silbe, 1 = zusammen, 'w' = ohne Silbenhilfe), gehört, erwartet]
   ['Mi','w','Nie',false], ['Mi','w','Wie',false], ['Mi','w','Mi',true], ['Do','w','Do',true], ['Do','w','Dose',true],
@@ -17,6 +17,8 @@ const FAELLE = [
   ['Tomate',2,'te',true], ['Tomate',1,'Toma',true],
   // v1.7-Test
   ['Torte',1,'Tore',false], ['Torte',0,'1000',false], ['Toni',1,'Toni',true], ['Sei','w','C',false], ['Sei','w','CD',false], ['Sei','w','Sei',true],
+  // v1.8-Test: gleich klingende Schreibung
+  ['Matte',1,'Mathe',true], ['Matte',1,'Mathe Mathe',true], ['Matte',1,'Warte',false], ['Matte',0,'Matze',true], ['Ratte',1,'Ratte',true],
 ];
 (async () => {
   const b = await chromium.launch();

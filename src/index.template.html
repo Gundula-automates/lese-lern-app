@@ -514,9 +514,13 @@ function zeigeMic() {
 }
 
 /* ---------- Vergleich (nachsichtig) ---------- */
+// Schreibt Gehörtes und Ziel so, wie es klingt: gleich klingende Schreibungen („Mathe“/„Matte“) werden gleich
 function norm(s) {
   return s.toLowerCase().normalize("NFC")
     .replace(/ß/g, "ss").replace(/[^a-zäöü\s]/g, " ")
+    .replace(/th/g, "t").replace(/ph/g, "f").replace(/ck/g, "k").replace(/tz/g, "ts")
+    .replace(/chs|x/g, "ks").replace(/qu/g, "kw")
+    .replace(/äu|eu/g, "oi").replace(/ä/g, "e")
     .replace(/ai|ay|ey/g, "ei").replace(/ie/g, "i")
     .replace(/([aeiouäöü])h/g, "$1").replace(/(aa|ee|oo)/g, m => m[0])
     .replace(/dt\b|d\b/g, "t").replace(/([bcdfghjklmnpqrstvwxz])\1/g, "$1")

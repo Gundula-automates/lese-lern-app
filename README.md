@@ -49,7 +49,7 @@ Jede Phase wird auf dem iPad getestet, bevor die nächste beginnt.
 ## Technik
 
 - **Eine HTML-Datei** ohne Framework, ohne externe Ressourcen. Schrift und Wortliste sind eingebettet.
-- **Web Speech API** (de-DE): `SpeechRecognition` zum Zuhören, `speechSynthesis` zum Vorsprechen. Der Abgleich ist bewusst nachsichtig: ähnlich klingende Konsonanten (d/t, b/p, g/k …) und Schreibvarianten (ai/ei, Dehnungs-h) gelten als gleich.
+- **Web Speech API** (de-DE): `SpeechRecognition` zum Zuhören, `speechSynthesis` zum Vorsprechen. Der Abgleich erfolgt nach Klang: gleich klingende Schreibungen (Mathe/Matte, ai/ei, Dehnungs-h) und ähnlich klingende Konsonanten (d/t, b/p, g/k …) gelten als gleich; andere Wörter mit anderem Anlaut oder fehlenden Lauten nicht.
 - **Speicher:** `localStorage` plus Export und Import als JSON-Datei. Safari kann Website-Daten nach längerer Nichtnutzung löschen, deshalb erinnert der Elternbereich ans Sichern.
 - **Hosting:** GitHub Pages (https ist für das Mikrofon in Safari Pflicht).
 
@@ -72,13 +72,13 @@ CHANGELOG.md                Änderungen je Version
 tests/erkennung.test.js     Regressionstest der Erkennung (echte Verhörer aus iPad-Tests)
 ```
 
-Bauen: `python3 build.py "1.8 (2026-12-20)"`
+Bauen: `python3 build.py "1.9 (2026-12-20)"`
 
 ## Versionen
 
 | Phase | Version | Stand |
 |---|---|---|
-| 1 | 1.8 | in Erprobung auf dem iPad |
+| 1 | 1.9 | in Erprobung auf dem iPad |
 
 Alle Änderungen je Version stehen im [CHANGELOG](CHANGELOG.md).
 
