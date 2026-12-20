@@ -74,6 +74,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .mic.aus{background:#e5e7eb}
 .mic.hoert{background:#dcfce7;pointer-events:none}
 .mic.hoert small{color:#15803d}
+.mic.spricht{background:#fff;pointer-events:none}
+.mic.spricht small{color:var(--grau)}
 .links{display:flex;gap:12px;align-items:center}
 #pause .box{text-align:center}
 #pause .gross{font-size:72px;margin:6px 0}
@@ -157,7 +159,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   <button class="pfeil rechts2" data-pfeil="1" aria-label="Weiter">→</button>
   <div class="wort schul" id="wortV"></div>
   <div class="status" id="statusV"></div>
-  <button class="mic" id="micKnopf" aria-label="Zuhören">🎤<small id="micText"></small></button>
+  <button class="mic" id="micKnopf" aria-label="Zuhören"><span id="micIcon">🎤</span><small id="micText"></small></button>
   <button class="erw" id="erwRichtig">✓ richtig (Erwachsene)</button>
 </section>
 
@@ -451,12 +453,16 @@ const erkennung = {
 };
 function zeigeMic() {
   const m = document.getElementById("micKnopf");
-  const hoert = erkennung.laeuft || erkennung.neustartLaeuft;
+  // Spricht die App gerade vor, ist das Kind nicht dran: 🔊 statt grünem Mikrofon
+  const spricht = !!(aktuelleUebung && aktuelleUebung.art === "vorlesen" && aktuelleUebung.hoertNicht);
+  const hoert = !spricht && (erkennung.laeuft || erkennung.neustartLaeuft);
+  m.classList.toggle("spricht", spricht);
   m.classList.toggle("hoert", hoert);
-  m.classList.toggle("aus", !hoert);
-  document.getElementById("micText").textContent = hoert ? "Ich höre zu" : "Tippe hier";
+  m.classList.toggle("aus", !spricht && !hoert);
+  document.getElementById("micIcon").textContent = spricht ? "🔊" : "🎤";
+  document.getElementById("micText").textContent = spricht ? "Hör gut zu" : hoert ? "Ich höre zu" : "Tippe hier";
   const st = document.getElementById("statusV");
-  if (!aktuelleUebung || aktuelleUebung.art !== "vorlesen") return;
+  if (!aktuelleUebung || aktuelleUebung.art !== "vorlesen" || spricht) return;   // „Hör mal …“ stehen lassen
   if (erkennung.fehler === "fehlt") st.textContent = "Spracherkennung nicht verfügbar. Ein Erwachsener bestätigt mit „✓ richtig“.";
   else if (erkennung.fehler === "service-not-allowed") st.textContent = "Spracherkennung gesperrt: Bitte Siri einschalten und die App im Safari-Fenster öffnen.";
   else if (erkennung.fehler === "not-allowed") st.textContent = "Mikrofon nicht erlaubt. Tippe auf 🎤, um es noch einmal zu versuchen.";
@@ -482,15 +488,21 @@ function lev(a, b) {
     d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return d[a.length][b.length];
 }
+// Bekannte Verhörer von Safari, aus der Diagnose gesammelt (normalisierte Schreibung)
+const AUSNAHMEN = { ei: ["hi", "high"] };
+// Silben, die mit einem Vokal anfangen: ein gehörtes „h“ davor zählt nicht („Hei“ = „Ei“)
+function ohneHauch(t, z) { return /^[aeiouäöü]/.test(z) ? t.replace(/^h(?=[aeiouäöü])/, "") : t; }
 function passt(gehoert, ziel) {
   const z = norm(ziel); if (!z) return false;
   const h = norm(gehoert); if (!h) return false;
   const toks = h.split(" ");
+  if (AUSNAHMEN[z] && toks.some(t => AUSNAHMEN[z].includes(t))) return true;
   const ohneLeer = toks.join("");
   if (ohneLeer.includes(z)) return true;
   return toks.some(t => {
     if (t === z) return true;
     if (z.length <= 3) {
+      t = ohneHauch(t, z);
       // kurze Silben: nur ähnlich klingende Konsonanten verwechseln dürfen (d/t, b/p, g/k, s/z, f/w/v; m und n bleiben getrennt)
       const k = x => x.replace(/d/g, "t").replace(/b/g, "p").replace(/g/g, "k").replace(/z/g, "s").replace(/[vw]/g, "f");
       return k(t) === k(z) || k(t).startsWith(k(z));
@@ -715,7 +727,9 @@ function rundenEnde() {
 }
 
 /* Vorlesen */
-const WARTEZEIT_MS = 7000;
+// „Hör mal“ kommt erst nach so langer Stille; jeder Laut des Kindes startet die Uhr neu
+const STILLE_MS = 12000;
+function stilleUhr(u) { clearTimeout(u.timer); u.timer = setTimeout(nichtErkannt, STILLE_MS); }
 function ladeVorlesen(e) {
   const u = aktuelleUebung;
   u.eintrag = e; u.silbe = 0; u.versuche = 0; u.hilfeGenutzt = false; u.fehlversuchFinal = 0; u.gesperrt = false; u.uebersprungen = false; u.vorgelesen = false; u.hoertNicht = false; u.etwasGehoert = false;
@@ -727,8 +741,7 @@ function ladeVorlesen(e) {
 }
 function zuhoeren() {
   const u = aktuelleUebung; if (!u || u.beendet) return;
-  clearTimeout(u.timer);
-  u.timer = setTimeout(nichtErkannt, WARTEZEIT_MS);
+  stilleUhr(u);
   erkennung.neustart(gehoert);
   zeigeMic();
 }
@@ -746,7 +759,7 @@ function zielJetzt(u) { return u.hilfe ? u.eintrag.silben.slice(0, u.silbe + 1).
 function anfangPasst(gehoert, silbe) {
   const z = norm(silbe), m = z.match(/^[^aeiouäöü]*[aeiouäöü]+/); if (!m) return false;
   const k = x => x.replace(/d/g, "t").replace(/b/g, "p").replace(/g/g, "k").replace(/z/g, "s").replace(/[vw]/g, "f");
-  return norm(gehoert).split(" ").some(t => k(t).startsWith(k(m[0])));
+  return norm(gehoert).split(" ").some(t => k(ohneHauch(t, z)).startsWith(k(m[0])));
 }
 function silbePasst(u, t) {
   if (passt(t, zielJetzt(u))) return true;
@@ -765,7 +778,7 @@ function gehoert(alleTexte, final, index) {
   const seitSilbe = nurNeu(alleTexte, index, u.basisSilbe);
   // Leere Ergebnisse (Safari wiederholt schon Gewertetes als „endgültig“) zählen nicht als Versuch
   if (!seitSilbe.some(t => t.trim()) && !seitAufgabe.some(t => t.trim())) return;
-  u.etwasGehoert = true; u.stille = 0;
+  u.etwasGehoert = true; u.stille = 0; stilleUhr(u);
   // Ganzes Wort erkannt: geschafft (flüssiges Lesen geht vor; die App ist Hilfe, kein Schiedsrichter)
   let treffer = seitAufgabe.find(t => passt(t, u.eintrag.wort));
   if (treffer !== undefined) { diagnose(u.eintrag.wort, treffer, "✓"); erkannt(true); return; }
@@ -786,7 +799,7 @@ function erkannt(ganzesWort) {
     u.silbe++; u.versuche = 0; u.fehlversuchFinal = 0; u.basisSilbe = merkeBasis();
     setzeHilfe(el, u.silbe);
     u.statusText = "Jetzt zusammen.";
-    clearTimeout(u.timer); u.timer = setTimeout(nichtErkannt, WARTEZEIT_MS);
+    stilleUhr(u);
     erkennung.neustart(gehoert);
     return;
   }
@@ -834,14 +847,14 @@ async function nichtErkannt() {
 }
 // Spricht, ohne dass die Spracherkennung die Computerstimme als Antwort wertet
 async function vorsprechen(u, ...teile) {
-  u.hoertNicht = true;
+  u.hoertNicht = true; zeigeMic();
   clearTimeout(u.timer);
   const ladung = u.ladung;
   for (const [text, tempo] of teile) { await sprich(text, tempo); if (aktuelleUebung !== u || u.ladung !== ladung) return; }
   await new Promise(r => setTimeout(r, 500));
   if (aktuelleUebung !== u || u.ladung !== ladung) return;
   u.basisAufgabe = merkeBasis(); u.basisSilbe = u.basisAufgabe;
-  u.hoertNicht = false;
+  u.hoertNicht = false; zeigeMic();
 }
 function weiterOhneWertung() {
   const u = aktuelleUebung;

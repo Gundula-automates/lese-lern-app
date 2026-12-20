@@ -23,7 +23,7 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 
 | Bereich | Umfang |
 |---|---|
-| Vorlesen | Silben und Wörter laut lesen, die App hört über die Spracherkennung zu. Mit Silbenhilfe werden die Silben zusammengezogen („To“ → „Toma“ → „Tomate“); wird das ganze Wort flüssig gelesen, gilt es als geschafft. Die Spracherkennung startet bei jedem Schritt neu. Bei Bedarf „Hör mal“ mit sehr langsamem Vorsprechen, Notausgang nach zwei Versuchen, Bestätigung durch Erwachsene. Antippen des Worts liest es vor |
+| Vorlesen | Silben und Wörter laut lesen, die App hört über die Spracherkennung zu. Mit Silbenhilfe werden die Silben zusammengezogen („To“ → „Toma“ → „Tomate“); wird das ganze Wort flüssig gelesen, gilt es als geschafft. Die Spracherkennung startet bei jedem Schritt neu. Nach zwei Fehlversuchen oder 12 Sekunden Stille „Hör mal“ mit sehr langsamem Vorsprechen, beim zweiten Mal weiter ohne Wertung; Bestätigung durch Erwachsene möglich. Antippen des Worts liest es vor |
 | Echt oder Quatsch | Wort lesen und entscheiden: gibt es das (😊) oder nicht (👾)? |
 | Stufen | 1: einsilbig · 2: zweisilbig mit Silbenhilfe |
 | Runde | 10 Punkte oben zeigen den Stand: gold = geschafft, hellblau mit ↻ = noch mal üben (kein Rot, die App sagt nie „falsch“). Punkt antippen oder ← zum Wechseln; → erscheint erst nach einem ersten Versuch. Blaue Punkte sind am Rundenende erneut probierbar |
@@ -39,7 +39,7 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 0 | Wortliste mit Silbentrennung, Lauten und Emojis | ✅ fertig |
-| 1 | Grundversion: Stufen 1–2, Vorlesen, Echt oder Quatsch, Laute freischalten, Speichern mit Export, Elternsperre, Datenschutzhinweis. v1.1–1.5: Schrift, Vorlesen per Antippen, langsameres Vorsprechen, Fortschrittspunkte, Pfeile, Sterne-Leiste, Stufen-Weg | ✅ in Erprobung |
+| 1 | Grundversion: Stufen 1–2, Vorlesen mit Silbenhilfe, Echt oder Quatsch, Laute freischalten, Fortschrittspunkte, Sterne, Pause, Speichern mit Export, Elternsperre, Datenschutzhinweis | ✅ in Erprobung |
 | 2 | Ausbau Lesen: Stufen 3–5, Sätze, Wort zu Emoji, Satz zu Emoji, Sterne, Spiel, Sticker-Album, Maskottchen | geplant |
 | 3 | Schreiben und Eltern: Buchstabenkacheln, Nachspuren in Lineatur 1, Lernwörter, Übersicht, alle Einstellungen | geplant |
 | 4 | bei Bedarf: eigene Laut-Aufnahmen | optional |
@@ -68,20 +68,18 @@ src/daten/wortliste.json    Wortliste und Laut-Tabelle
 src/schrift/                Schrift, auf die benötigten Zeichen reduziert
 docs/                       Screenshots
 OFL.txt                     Lizenz der Schrift
+CHANGELOG.md                Änderungen je Version
 ```
 
-Bauen: `python3 build.py "1.5 (2026-12-20)"`
+Bauen: `python3 build.py "1.6 (2026-12-20)"`
 
 ## Versionen
 
-| Version | Datum | Änderungen |
+| Phase | Version | Stand |
 |---|---|---|
-| 1.4 | 2026-12-20 | Pause-Knopf und automatische Pause; Mikrofon-Anzeige eindeutig; Sprechblase an der Sterne-Leiste, 🎮 ohne Dauerblinken; Elternsperre behält die Aufgabe; „ei“ in Silben richtig gesprochen |
-| 1.5 | 2026-12-20 | Silbenhilfe zieht Silben zusammen, erste Silbe großzügiger erkannt, Erkennung startet pro Schritt neu; m und n nicht mehr verwechselt; leere Hörvarianten zählen nicht als Versuch; ruhige grüne Mikrofon-Anzeige „Ich höre zu“; Elternbereich mit zwei gleich beschrifteten Schließen-Knöpfen |
-| 1.3 | 2026-12-20 | Erkennung robuster (leere Wiederholungen zählen nicht, flüssiges Lesen wird akzeptiert, einzelne Silbe zählt nicht als ganzes Wort); → erst nach erstem Versuch; Stern ab 7 von 10; Layout Elternbereich |
-| 1.2 | 2026-12-20 | Silbenhilfe zuverlässiger; farbige, antippbare Fortschrittspunkte; Pfeile ← →; Sterne-Leiste mit Spiel-Ziel; Stufen-Weg; Diagnose |
-| 1.1 | 2026-12-20 | Schrift ohne Haken an a, n, u; Wort antippen liest es vor; Sterne-Anzeige; „Hör mal“ sehr langsam |
-| 1.0 | 2026-12-20 | Grundversion (Phase 1) |
+| 1 | 1.6 | in Erprobung auf dem iPad |
+
+Alle Änderungen je Version stehen im [CHANGELOG](CHANGELOG.md).
 
 ## Datenschutz
 
