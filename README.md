@@ -1,15 +1,82 @@
-# Lese-Lern-App
+# Lese-Lern-App für Erstklässler
 
-Web-App zum Lesenüben für Kinder der 1. Klasse: Silben, Wörter, Echt oder Quatsch.
-Für Safari auf dem iPad, Querformat. Alle Daten bleiben auf dem Gerät.
+Eine Web-App, mit der Kinder der 1. Klasse selbstständig Silben, Wörter und kurze Sätze lesen üben.
+Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald eine Stufe sicher sitzt.
 
-**App öffnen:** https://gundula-automates.github.io/lese-lern-app/
+**▶ Live:** https://gundula-automates.github.io/lese-lern-app/ (für Safari auf dem iPad, Querformat)
 
-## Stand
-Phase 1 (Grundversion): Stufen 1 und 2, Vorlesen mit Spracherkennung, Echt oder Quatsch,
-Laute freischalten, Elternsperre, Speichern mit Export/Import, Datenschutzhinweis.
+| Start | Vorlesen (Stufe 2, Silbenhilfe) |
+|---|---|
+| ![Startseite](docs/start.png) | ![Vorlesen mit Silbenhilfe](docs/vorlesen.png) |
+| **Echt oder Quatsch** | **Elternbereich** |
+| ![Echt oder Quatsch](docs/echt-oder-quatsch.png) | ![Elternbereich mit Laut-Kacheln](docs/elternbereich.png) |
 
-## Hinweise
-- Die Spracherkennung funktioniert nur im normalen Safari-Fenster, nicht als Home-Bildschirm-Web-App.
-  Beim „Zum Home-Bildschirm“ den Schalter „Als Web-App öffnen“ ausschalten. Siri muss eingeschaltet sein.
-- Schrift: Playwrite DE Grund, SIL Open Font License 1.1 (siehe `OFL.txt`), eingebettet in `index.html`.
+## Didaktisches Konzept
+
+- **Nur bekannte Laute:** Ein Eintrag kommt erst dran, wenn alle seine Laute freigeschaltet sind. Mehrbuchstaben-Laute (ei, ie, au, sch, ch, st, sp …) und Umlaute gelten als eigene Laute.
+- **Silbenmethode:** Silben sind abwechselnd rot und blau. In den Stufen mit Hilfe ist nur die aktuelle Silbe kräftig, die nächste blass.
+- **Schulschrift:** Grundschrift mit rundem, einstöckigem a und I ohne Querstriche.
+- **Ermutigend statt prüfend:** Die Spracherkennung ist eine Hilfe, kein Schiedsrichter. Die App sagt beim Vorlesen nie „falsch“. Was sie nicht versteht, zählt weder als richtig noch als falsch.
+- **Adaptiv:** Aufstieg in die nächste Stufe bei 26 richtigen von den letzten 30 gewerteten Aufgaben.
+
+## Funktionen (Phase 1)
+
+| Bereich | Umfang |
+|---|---|
+| Vorlesen | Silben und Wörter laut lesen, die App hört über die Spracherkennung zu. Bei Bedarf „Hör mal“ mit Vorsprechen, Notausgang nach zwei Versuchen, Bestätigung durch Erwachsene |
+| Echt oder Quatsch | Wort lesen und entscheiden: gibt es das (😊) oder nicht (👾)? |
+| Stufen | 1: einsilbig · 2: zweisilbig mit Silbenhilfe |
+| Elternbereich | gesperrt durch eine Malaufgabe; Laute freischalten, Stand ansehen, Stand als Datei sichern und einlesen |
+| Datenschutz | Hinweis beim ersten Start, alle Daten bleiben auf dem Gerät |
+
+## Phasenplan
+
+| Phase | Inhalt | Stand |
+|---|---|---|
+| 0 | Wortliste mit Silbentrennung, Lauten und Emojis | ✅ fertig |
+| 1 | Grundversion: Stufen 1–2, Vorlesen, Echt oder Quatsch, Laute freischalten, Speichern mit Export, Elternsperre, Datenschutzhinweis | ✅ in Erprobung |
+| 2 | Ausbau Lesen: Stufen 3–5, Sätze, Wort zu Emoji, Satz zu Emoji, Sterne, Spiel, Sticker-Album, Maskottchen | geplant |
+| 3 | Schreiben und Eltern: Buchstabenkacheln, Nachspuren in Lineatur 1, Lernwörter, Übersicht, alle Einstellungen | geplant |
+| 4 | bei Bedarf: eigene Laut-Aufnahmen | optional |
+
+Jede Phase wird auf dem iPad getestet, bevor die nächste beginnt.
+
+## Technik
+
+- **Eine HTML-Datei** ohne Framework, ohne externe Ressourcen. Schrift und Wortliste sind eingebettet.
+- **Web Speech API** (de-DE): `SpeechRecognition` zum Zuhören, `speechSynthesis` zum Vorsprechen. Der Abgleich ist bewusst nachsichtig: ähnlich klingende Konsonanten (d/t, b/p, g/k …) und Schreibvarianten (ai/ei, Dehnungs-h) gelten als gleich.
+- **Speicher:** `localStorage` plus Export und Import als JSON-Datei. Safari kann Website-Daten nach längerer Nichtnutzung löschen, deshalb erinnert der Elternbereich ans Sichern.
+- **Hosting:** GitHub Pages (https ist für das Mikrofon in Safari Pflicht).
+
+### Hinweise für das iPad
+
+- Die Spracherkennung funktioniert nur im normalen Safari-Fenster, nicht als Home-Bildschirm-Web-App ([WebKit-Bug 225298](https://bugs.webkit.org/show_bug.cgi?id=225298)). Unter iPadOS 26 beim „Zum Home-Bildschirm“ den Schalter **„Als Web-App öffnen“ ausschalten**.
+- Siri muss eingeschaltet sein.
+
+### Projektstruktur
+
+```
+index.html                  ausgelieferte App (wird gebaut)
+build.py                    baut index.html aus den Quellen
+src/index.template.html     Quelltext der App (HTML, CSS, JavaScript)
+src/daten/wortliste.json    Wortliste und Laut-Tabelle
+src/schrift/                Schrift, auf die benötigten Zeichen reduziert
+docs/                       Screenshots
+OFL.txt                     Lizenz der Schrift
+```
+
+Bauen: `python3 build.py "1.0 (2026-12-20)"`
+
+## Datenschutz
+
+Keine Konten, kein eigener Server, keine Kamera, keine Aufnahmen, keine Tracker. Der Übungsstand liegt nur im Browser des Geräts.
+Die Spracherkennung von Safari schickt die Sprache in der Regel zur Auswertung an Apple. Darauf weist die App beim ersten Start hin.
+
+## Lizenzen
+
+- Schrift: [Playwrite DE Grund](https://github.com/TypeTogether/Playwrite), © 2023 The Playwrite Project Authors, SIL Open Font License 1.1 (`OFL.txt`).
+- Emojis: Systemschrift des Geräts.
+
+## Entstehung
+
+Konzept, Anforderungen (Lastenheft) und Abnahme: Gundula-automates. Umsetzung mit Claude (Anthropic) als KI-Entwicklungspartner, Phase für Phase nach Lastenheft.

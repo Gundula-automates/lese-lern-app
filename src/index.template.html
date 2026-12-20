@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>Lesen lernen</title>
+<!--
+  Lese-Lern-App, Phase 1 (Grundversion), Version __VERSION__
+  Schrift: Playwrite DE Grund, Copyright 2023 The Playwrite Project Authors
+  (https://github.com/TypeTogether/Playwrite), SIL Open Font License 1.1, siehe OFL.txt im Repository.
+  Die Schrift ist auf die benötigten Zeichen reduziert und eingebettet; es wird nichts von fremden Servern geladen.
+-->
+<style>
+@font-face{font-family:"Schulschrift";src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:400;font-style:normal;font-display:block}
+:root{--rot:#d62828;--blau:#1d4ed8;--hell:#fffaf0;--text:#1f2937;--gruen:#15803d;--grau:#6b7280;--karte:#ffffff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--hell);color:var(--text);font-family:-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.schul{font-family:"Schulschrift",sans-serif;font-weight:400;font-feature-settings:"calt" 0,"liga" 0}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 24px max(16px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+.topbar{position:absolute;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rund{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);font-size:30px;display:flex;align-items:center;justify-content:center}
+.pille{background:#fff;border-radius:999px;padding:10px 20px;box-shadow:0 2px 6px rgba(0,0,0,.12);font-size:22px}
+/* Start */
+#start h1{font-size:64px;margin:0 0 8px}
+#start .stufe{font-size:26px;color:var(--grau);margin-bottom:36px}
+.wahl{display:flex;gap:40px}
+.wahl button{width:300px;height:240px;border-radius:32px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:30px}
+.wahl button .ico{font-size:84px;line-height:1}
+/* Übung */
+.fortschritt{display:flex;gap:10px}
+.fortschritt i{width:20px;height:20px;border-radius:50%;background:#e5e7eb;display:block}
+.fortschritt i.ok{background:#fbbf24}
+.fortschritt i.akt{outline:3px solid #fbbf24}
+.wort{font-size:150px;line-height:1.25;white-space:nowrap;display:flex;align-items:baseline;justify-content:center;min-height:200px}
+.wort span{transition:opacity .25s,color .25s}
+.wort .r{color:var(--rot)} .wort .b{color:var(--blau)}
+.wort .blass{opacity:.25}
+.wort .geschafft{opacity:1}
+.wort.klein{font-size:110px}
+.status{height:56px;font-size:28px;margin-top:10px;display:flex;align-items:center;gap:12px;color:var(--grau)}
+.mic{width:110px;height:110px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18);font-size:52px;margin-top:20px;position:relative}
+.mic.hoert{background:#fee2e2}
+.mic.hoert::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:4px solid #f87171;animation:puls 1.2s infinite}
+@keyframes puls{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.2);opacity:0}}
+.erw{position:absolute;right:20px;bottom:max(20px,env(safe-area-inset-bottom));background:#fff;border-radius:16px;padding:12px 18px;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.12);color:var(--gruen)}
+.eq{display:flex;gap:60px;margin-top:40px}
+.eq button{width:200px;height:170px;border-radius:32px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:110px;line-height:1}
+.eq button:active,.wahl button:active,.rund:active{transform:scale(.96)}
+.lob{position:absolute;font-size:60px;pointer-events:none;animation:hoch 1s ease-out forwards}
+@keyframes hoch{0%{opacity:0;transform:translateY(20px) scale(.6)}30%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-60px) scale(1)}}
+.hinweis{font-size:30px;margin-top:16px;min-height:44px;text-align:center}
+/* Ende */
+#ende .gross{font-size:120px}
+#ende p{font-size:34px;margin:10px 0 30px;text-align:center}
+.knopf{background:var(--blau);color:#fff;border-radius:20px;padding:18px 36px;font-size:26px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.knopf.hell{background:#fff;color:var(--text)}
+/* Dialoge */
+.dialog{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.dialog.on{display:flex}
+.box{background:#fff;border-radius:24px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:28px 32px;font-size:19px;line-height:1.45;-webkit-user-select:text;user-select:text}
+.box h2{margin:0 0 12px;font-size:26px}
+.box .zeile{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.sperre{text-align:center}
+.sperre .aufgabe{font-size:56px;margin:10px 0}
+.sperre .eingabe{font-size:48px;height:64px;border-bottom:3px solid #ddd;width:200px;margin:0 auto 16px}
+.tasten{display:grid;grid-template-columns:repeat(3,90px);gap:10px;justify-content:center}
+.tasten button{height:70px;border-radius:14px;background:#f3f4f6;font-size:30px}
+/* Elternbereich */
+#eltern{justify-content:flex-start;overflow:auto;align-items:stretch;padding-top:max(20px,env(safe-area-inset-top))}
+#eltern .kopf{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#eltern h2{font-size:28px;margin:0}
+#eltern h3{font-size:21px;margin:22px 0 8px}
+#eltern p,#eltern li{font-size:17px;line-height:1.45}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.kachel{height:84px;border-radius:14px;background:#f3f4f6;font-size:30px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid transparent}
+.kachel small{font-family:-apple-system,system-ui,sans-serif;font-size:12px;color:var(--grau)}
+.kachel.an{background:#dcfce7;border-color:#22c55e}
+.reihe{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.reihe button{background:#f3f4f6;border-radius:12px;padding:12px 18px;font-size:17px}
+.reihe button.akt{background:#dbeafe;outline:2px solid var(--blau)}
+.warn{background:#fef3c7;border-radius:12px;padding:12px 16px;font-size:17px}
+.info{color:var(--grau);font-size:16px}
+#quer{position:fixed;inset:0;background:var(--hell);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:30px;text-align:center;padding:30px}
+@media (orientation:portrait){#quer{display:flex}}
+</style>
+</head>
+<body>
+
+<div id="quer"><div style="font-size:90px">🔄</div><p>Bitte das iPad quer halten.</p></div>
+
+<!-- Start -->
+<section id="start" class="screen">
+  <div class="topbar">
+    <button class="rund" id="tonKnopf" aria-label="Ton an oder aus">🔊</button>
+    <button class="rund" id="elternKnopf" aria-label="Elternbereich">⚙️</button>
+  </div>
+  <h1 class="schul">Lesen</h1>
+  <div class="stufe" id="stufeAnzeige"></div>
+  <div class="wahl">
+    <button id="wahlVorlesen"><span class="ico">🎤</span><span>Vorlesen</span></button>
+    <button id="wahlEQ"><span class="ico">😊 👾</span><span>Echt oder Quatsch</span></button>
+  </div>
+</section>
+
+<!-- Vorlesen -->
+<section id="vorlesen" class="screen">
+  <div class="topbar">
+    <button class="rund" data-heim aria-label="Zurück">🏠</button>
+    <div class="fortschritt" id="fortV"></div>
+    <button class="rund" data-ton aria-label="Ton an oder aus">🔊</button>
+  </div>
+  <div class="wort schul" id="wortV"></div>
+  <div class="status" id="statusV"></div>
+  <button class="mic" id="micKnopf" aria-label="Zuhören">🎤</button>
+  <button class="erw" id="erwRichtig">✓ richtig (Erwachsene)</button>
+</section>
+
+<!-- Echt oder Quatsch -->
+<section id="eq" class="screen">
+  <div class="topbar">
+    <button class="rund" data-heim aria-label="Zurück">🏠</button>
+    <div class="fortschritt" id="fortE"></div>
+    <button class="rund" data-ton aria-label="Ton an oder aus">🔊</button>
+  </div>
+  <div class="wort schul" id="wortE"></div>
+  <div class="eq">
+    <button id="eqEcht" aria-label="Gibt es">😊</button>
+    <button id="eqQuatsch" aria-label="Gibt es nicht">👾</button>
+  </div>
+  <div class="hinweis schul" id="hinweisE"></div>
+</section>
+
+<!-- Rundenende -->
+<section id="ende" class="screen">
+  <div class="gross" id="endeIcon">🎉</div>
+  <p id="endeText" class="schul"></p>
+  <div class="reihe" style="justify-content:center">
+    <button class="knopf" id="nochmal">Noch eine Runde</button>
+    <button class="knopf hell" data-heim>Fertig</button>
+  </div>
+</section>
+
+<!-- Elternbereich -->
+<section id="eltern" class="screen">
+  <div class="kopf"><h2>Elternbereich</h2><button class="knopf hell" data-heim>Schließen</button></div>
+  <div id="sicherungsWarnung"></div>
+
+  <h3>Stand</h3>
+  <p id="standText"></p>
+  <div class="reihe"><span>Stufe wählen (zum Testen):</span><button data-stufe="1">Stufe 1</button><button data-stufe="2">Stufe 2</button></div>
+
+  <h3>Laute freischalten</h3>
+  <p class="info">Grün = freigeschaltet. Ein Eintrag kommt erst dran, wenn alle seine Laute freigeschaltet sind.</p>
+  <div class="kacheln" id="kacheln"></div>
+  <p class="info" id="poolInfo"></p>
+
+  <h3>Übungsstand sichern</h3>
+  <p class="info">Safari kann gespeicherte Daten löschen, wenn die Seite länger nicht benutzt wird. Sichere den Stand deshalb regelmäßig als Datei (z. B. in „Dateien“ oder iCloud Drive).</p>
+  <div class="reihe">
+    <button id="exportKnopf">💾 Stand als Datei sichern</button>
+    <button id="importKnopf">📂 Gesicherten Stand einlesen</button>
+    <input type="file" id="importDatei" accept="application/json,.json" style="display:none">
+  </div>
+  <p class="info" id="exportInfo"></p>
+
+  <h3>Spracherkennung</h3>
+  <p id="srInfo"></p>
+  <ul>
+    <li>Die App muss im normalen Safari-Fenster laufen. Als Home-Bildschirm-App steht die Spracherkennung nicht zur Verfügung.</li>
+    <li>Auf den Home-Bildschirm legen: in Safari Teilen → „Zum Home-Bildschirm“ → Schalter „Als Web-App öffnen“ <b>ausschalten</b> → Hinzufügen.</li>
+    <li>Siri muss eingeschaltet sein (Einstellungen → Siri).</li>
+    <li>Damit Safari nicht jedes Mal nach dem Mikrofon fragt: Einstellungen → Apps → Safari → Mikrofon → Erlauben.</li>
+  </ul>
+  <div class="reihe"><button id="datenschutzZeigen">Datenschutzhinweis anzeigen</button></div>
+  <p class="info" style="margin-top:24px">Version __VERSION__</p>
+</section>
+
+<!-- Datenschutz -->
+<div class="dialog" id="datenschutz">
+  <div class="box">
+    <h2>Bevor es losgeht: Datenschutz</h2>
+    <p>Diese App übt Lesen. Beim Vorlesen hört sie über das Mikrofon zu und nutzt dafür die Spracherkennung von Safari.</p>
+    <ul>
+      <li><b>Spracherkennung:</b> Safari schickt die Sprache in der Regel zur Auswertung an Server von Apple. Die Stimme des Kindes verlässt dabei das iPad.</li>
+      <li><b>Keine Aufnahmen:</b> Die App nimmt nichts auf und speichert keine Stimme. Sie nutzt keine Kamera.</li>
+      <li><b>Speicher:</b> Der Übungsstand bleibt nur auf diesem Gerät, im Browser-Speicher. Es gibt keinen Server, kein Konto und keine Weitergabe.</li>
+      <li><b>Ohne Mikrofon:</b> Wer das Mikrofon nicht erlaubt, kann trotzdem üben. Dann bestätigt ein Erwachsener mit „✓ richtig“.</li>
+    </ul>
+    <div class="zeile"><button class="knopf" id="datenschutzOk">Verstanden</button></div>
+  </div>
+</div>
+
+<!-- Elternsperre -->
+<div class="dialog" id="sperre">
+  <div class="box sperre">
+    <h2>Für Erwachsene</h2>
+    <p>Bitte rechne:</p>
+    <div class="aufgabe" id="sperreAufgabe"></div>
+    <div class="eingabe" id="sperreEingabe"></div>
+    <div class="tasten" id="sperreTasten"></div>
+    <div class="zeile" style="justify-content:center"><button class="knopf hell" id="sperreAbbruch">Abbrechen</button></div>
+  </div>
+</div>
+
+<!-- Meldung -->
+<div class="dialog" id="meldung">
+  <div class="box"><h2 id="meldungTitel"></h2><p id="meldungText"></p><div class="zeile"><button class="knopf" id="meldungOk">OK</button></div></div>
+</div>
+
+<script>
+"use strict";
+const DATEN = __DATA__;
+const VERSION = "__VERSION__";
+const SPEICHER_KEY = "leseLernApp.v1";
+const EINSTELLUNGEN = { schwelleRichtig: 26, schwelleVon: 30, rundenGroesse: 10, maxStufe: 2 };
+
+/* ---------- Laute ---------- */
+// Schlüssel eines Lauts: kleingeschrieben, z. B. "m", "ei", "sch"
+const LAUTE = DATEN.laute.map(l => {
+  const teile = l.l.split(" ");
+  return { key: teile[teile.length - 1].toLowerCase(), anzeige: l.l, start: l.start, art: l.art };
+});
+const LAUT_KEYS = new Set(LAUTE.map(l => l.key));
+
+// Einträge vorbereiten
+const EINTRAEGE = DATEN.words.map((w, i) => ({
+  id: i, wort: w.w, silben: String(w.s).split("·"), typ: w.t, n: w.n,
+  laute: w.l ? w.l.split(" ").map(x => x.toLowerCase()) : null
+}));
+EINTRAEGE.forEach(e => { if (e.laute) e.laute.forEach(k => { if (!LAUT_KEYS.has(k)) console.warn("Unbekannter Laut", k, e.wort); }); });
+
+/* ---------- Speicher ---------- */
+function neuerStand() {
+  return {
+    version: 1, datenschutzGesehen: false, ton: true, stufe: 1,
+    laute: LAUTE.filter(l => l.start).map(l => l.key),
+    ergebnisse: { "1": [], "2": [] },   // true/false je gezählter Aufgabe
+    geuebt: 0, letzterExport: null, gesehen: {}
+  };
+}
+let stand;
+function laden() {
+  try {
+    const roh = localStorage.getItem(SPEICHER_KEY);
+    stand = roh ? Object.assign(neuerStand(), JSON.parse(roh)) : neuerStand();
+  } catch (e) { stand = neuerStand(); }
+}
+function speichern() {
+  try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(stand)); }
+  catch (e) { meldung("Speichern nicht möglich", "Der Browser-Speicher ist voll oder gesperrt. Bitte im Elternbereich den Stand als Datei sichern."); }
+}
+laden();
+if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
+
+/* ---------- Auswahl ---------- */
+function verfuegbar(e) {
+  if (!e.laute) return false;
+  const frei = new Set(stand.laute);
+  return e.laute.every(k => frei.has(k));
+}
+function poolVorlesen(stufe) {
+  const n = stufe === 1 ? 1 : 2;
+  return EINTRAEGE.filter(e => e.n === n && ["Silbe", "Wort", "Name"].includes(e.typ) && (n === 1 || e.typ !== "Silbe") && verfuegbar(e));
+}
+function poolEQ(stufe, typ) {
+  const n = stufe === 1 ? 1 : 2;
+  return EINTRAEGE.filter(e => e.n === n && e.typ === typ && verfuegbar(e));
+}
+// Zufällig wählen, zuletzt gesehene Einträge seltener
+function waehle(pool, schonInRunde) {
+  let kandidaten = pool.filter(e => !schonInRunde.has(e.id));
+  if (!kandidaten.length) kandidaten = pool;
+  const jetzt = Date.now();
+  const gewichte = kandidaten.map(e => {
+    const t = stand.gesehen[e.id];
+    if (!t) return 3;
+    const minuten = (jetzt - t) / 60000;
+    return minuten < 5 ? 0.3 : minuten < 60 ? 1 : 2;
+  });
+  let summe = gewichte.reduce((a, b) => a + b, 0), r = Math.random() * summe;
+  for (let i = 0; i < kandidaten.length; i++) { r -= gewichte[i]; if (r <= 0) return kandidaten[i]; }
+  return kandidaten[kandidaten.length - 1];
+}
+function merkeGesehen(e) {
+  stand.gesehen[e.id] = Date.now();
+}
+
+/* ---------- Stufen ---------- */
+function ergebnis(richtig) {
+  const s = String(stand.stufe);
+  const liste = stand.ergebnisse[s] || (stand.ergebnisse[s] = []);
+  liste.push(!!richtig);
+  if (liste.length > EINSTELLUNGEN.schwelleVon) liste.splice(0, liste.length - EINSTELLUNGEN.schwelleVon);
+  speichern();
+}
+function stufeGeschafft() {
+  const liste = stand.ergebnisse[String(stand.stufe)] || [];
+  return liste.length >= EINSTELLUNGEN.schwelleVon && liste.filter(Boolean).length >= EINSTELLUNGEN.schwelleRichtig;
+}
+let aufgestiegen = null;
+function pruefeAufstieg() {
+  if (!stufeGeschafft()) return;
+  if (stand.stufe < EINSTELLUNGEN.maxStufe) {
+    stand.stufe++;
+    aufgestiegen = "neu";
+  } else if (!stand.maxGeschafft) {
+    stand.maxGeschafft = true;
+    aufgestiegen = "max";
+  }
+  speichern();
+}
+
+/* ---------- Sprachausgabe ---------- */
+let stimme = null;
+function stimmeWaehlen() {
+  const alle = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  const de = alle.filter(v => /^de(-|_)/i.test(v.lang));
+  stimme = de.find(v => /de-DE/i.test(v.lang) && v.localService) || de.find(v => /de-DE/i.test(v.lang)) || de[0] || null;
+}
+if (window.speechSynthesis) { stimmeWaehlen(); speechSynthesis.onvoiceschanged = stimmeWaehlen; }
+function sprich(text, tempo) {
+  return new Promise(resolve => {
+    if (!stand.ton || !window.speechSynthesis) return resolve();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "de-DE"; if (stimme) u.voice = stimme;
+    u.rate = tempo || 0.8; u.pitch = 1.05;
+    let fertig = false;
+    const ende = () => { if (!fertig) { fertig = true; resolve(); } };
+    u.onend = ende; u.onerror = ende;
+    setTimeout(ende, 4000 + text.length * 250);
+    speechSynthesis.speak(u);
+  });
+}
+function silbeSprechbar(s) { return s.toLowerCase(); }
+
+/* ---------- Spracherkennung ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const erkennung = {
+  rec: null, aktiv: false, gewuenscht: false, onText: null, fehler: null, laeuft: false, sitzung: 0, letzte: {},
+  starten(onText) {
+    this.onText = onText; this.gewuenscht = true;
+    if (!SR) { this.fehler = "fehlt"; zeigeMic(); return; }
+    if (this.laeuft) { zeigeMic(); return; }
+    const rec = new SR();
+    rec.lang = "de-DE"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
+    rec.onstart = () => { this.laeuft = true; this.fehler = null; this.sitzung++; this.letzte = {}; zeigeMic(); };
+    rec.onresult = ev => {
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const res = ev.results[i];
+        const texte = []; for (let j = 0; j < res.length; j++) texte.push(res[j].transcript);
+        this.letzte[i] = texte[0];
+        if (this.onText) this.onText(texte, res.isFinal, i);
+      }
+    };
+    rec.onerror = ev => {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { this.fehler = ev.error; this.gewuenscht = false; }
+      else if (ev.error !== "no-speech" && ev.error !== "aborted") { this.fehler = ev.error; }
+      zeigeMic();
+    };
+    rec.onend = () => {
+      this.laeuft = false; this.rec = null; zeigeMic();
+      if (this.gewuenscht && !this.fehler) setTimeout(() => { if (this.gewuenscht && !this.laeuft) this.starten(this.onText); }, 250);
+    };
+    this.rec = rec;
+    try { rec.start(); } catch (e) { this.fehler = "start"; zeigeMic(); }
+  },
+  stoppen() {
+    this.gewuenscht = false;
+    if (this.rec) { try { this.rec.abort(); } catch (e) {} }
+  }
+};
+function zeigeMic() {
+  const m = document.getElementById("micKnopf");
+  m.classList.toggle("hoert", erkennung.laeuft);
+  const st = document.getElementById("statusV");
+  if (!aktuelleUebung || aktuelleUebung.art !== "vorlesen") return;
+  if (erkennung.fehler === "fehlt") st.textContent = "Spracherkennung nicht verfügbar. Ein Erwachsener bestätigt mit „✓ richtig“.";
+  else if (erkennung.fehler === "service-not-allowed") st.textContent = "Spracherkennung gesperrt: Bitte Siri einschalten und die App im Safari-Fenster öffnen.";
+  else if (erkennung.fehler === "not-allowed") st.textContent = "Mikrofon nicht erlaubt. Tippe auf 🎤, um es noch einmal zu versuchen.";
+  else if (erkennung.fehler) st.textContent = "Ich höre gerade nicht. Tippe auf 🎤.";
+  else if (erkennung.laeuft) st.textContent = aktuelleUebung.statusText || "Ich höre zu …";
+  else st.textContent = "Tippe auf 🎤 und lies vor.";
+}
+
+/* ---------- Vergleich (nachsichtig) ---------- */
+function norm(s) {
+  return s.toLowerCase().normalize("NFC")
+    .replace(/ß/g, "ss").replace(/[^a-zäöü\s]/g, " ")
+    .replace(/ai|ay|ey/g, "ei").replace(/ie/g, "i")
+    .replace(/([aeiouäöü])h/g, "$1").replace(/(aa|ee|oo)/g, m => m[0])
+    .replace(/dt\b|d\b/g, "t").replace(/([bcdfghjklmnpqrstvwxz])\1/g, "$1")
+    .replace(/\s+/g, " ").trim();
+}
+function vokale(s) { return s.replace(/[^aeiouäöü]/g, ""); }
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function passt(gehoert, ziel) {
+  const z = norm(ziel); if (!z) return false;
+  const h = norm(gehoert); if (!h) return false;
+  const toks = h.split(" ");
+  const ohneLeer = toks.join("");
+  if (ohneLeer.includes(z)) return true;
+  return toks.some(t => {
+    if (t === z) return true;
+    if (z.length <= 3) {
+      // kurze Silben: nur ähnlich klingende Konsonanten verwechseln dürfen (d/t, b/p, g/k, m/n, s/z, f/w/v)
+      const k = x => x.replace(/d/g, "t").replace(/b/g, "p").replace(/g/g, "k").replace(/m/g, "n").replace(/z/g, "s").replace(/[vw]/g, "f");
+      return k(t) === k(z) || k(t).startsWith(k(z));
+    }
+    return Math.abs(t.length - z.length) <= 1 && lev(t, z) <= Math.floor(z.length / 4) + 1;
+  });
+}
+
+/* ---------- Anzeige eines Eintrags ---------- */
+function zeigeWort(el, e, opt) {
+  el.innerHTML = "";
+  el.classList.toggle("klein", e.wort.length > 6);
+  e.silben.forEach((s, i) => {
+    const sp = document.createElement("span");
+    sp.textContent = s;
+    sp.className = i % 2 === 0 ? "r" : "b";
+    sp.dataset.i = i;
+    el.appendChild(sp);
+  });
+  if (opt && opt.hilfe) setzeHilfe(el, 0);
+}
+function setzeHilfe(el, aktuell) {
+  [...el.children].forEach((sp, i) => { sp.classList.toggle("blass", i > aktuell); });
+}
+
+/* ---------- Bildschirme ---------- */
+function zeige(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+}
+function tonSymbol() { document.querySelectorAll("#tonKnopf,[data-ton]").forEach(b => b.textContent = stand.ton ? "🔊" : "🔇"); }
+function startAnzeigen() {
+  beendeUebung();
+  document.getElementById("stufeAnzeige").textContent = "Stufe " + stand.stufe;
+  tonSymbol();
+  zeige("start");
+}
+function fortschritt(el, nr) {
+  el.innerHTML = "";
+  for (let i = 0; i < EINSTELLUNGEN.rundenGroesse; i++) {
+    const p = document.createElement("i");
+    if (i < nr) p.className = "ok"; else if (i === nr) p.className = "akt";
+    el.appendChild(p);
+  }
+}
+function lob(x, y) {
+  const d = document.createElement("div"); d.className = "lob";
+  d.textContent = ["⭐", "🌟", "👍", "🎉"][Math.floor(Math.random() * 4)];
+  d.style.left = x + "px"; d.style.top = y + "px";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+
+/* ---------- Übungen ---------- */
+let aktuelleUebung = null;
+function beendeUebung() {
+  if (aktuelleUebung) { clearTimeout(aktuelleUebung.timer); aktuelleUebung.beendet = true; }
+  aktuelleUebung = null;
+  erkennung.stoppen();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+function rundeStarten(art) {
+  beendeUebung();
+  const pool = art === "vorlesen" ? poolVorlesen(stand.stufe) : poolEQ(stand.stufe, "Wort");
+  const poolQ = art === "eq" ? poolEQ(stand.stufe, "Quatsch") : [];
+  if (pool.length < 3 || (art === "eq" && poolQ.length < 2)) {
+    meldung("Noch zu wenig zum Üben", "Für diese Übung sind auf Stufe " + stand.stufe + " noch nicht genug Laute freigeschaltet. Ein Erwachsener kann im Elternbereich weitere Laute freischalten.");
+    return;
+  }
+  aktuelleUebung = { art, nr: 0, inRunde: new Set(), pool, poolQ, richtig: 0 };
+  if (art === "vorlesen") { zeige("vorlesen"); naechsteVorlesen(); }
+  else { zeige("eq"); naechsteEQ(); }
+}
+function aufgabeFertig() {
+  const u = aktuelleUebung; if (!u) return;
+  u.nr++;
+  stand.geuebt++;
+  speichern();
+  if (u.nr >= EINSTELLUNGEN.rundenGroesse) { rundenEnde(); return; }
+  if (u.art === "vorlesen") naechsteVorlesen(); else naechsteEQ();
+}
+function rundenEnde() {
+  const art = aktuelleUebung.art;
+  beendeUebung();
+  pruefeAufstieg();
+  let icon = "🎉", text = "Super gelesen! Die Runde ist geschafft.";
+  if (aufgestiegen === "neu") { icon = "🏆"; text = "Toll! Du bist jetzt auf Stufe " + stand.stufe + "."; }
+  else if (aufgestiegen === "max") { icon = "🏆"; text = "Toll! Stufe " + stand.stufe + " ist geschafft. Bald kommen neue Stufen."; }
+  aufgestiegen = null;
+  document.getElementById("endeIcon").textContent = icon;
+  document.getElementById("endeText").textContent = text;
+  document.getElementById("nochmal").dataset.art = art;
+  zeige("ende");
+  sprich(text, 0.9);
+}
+
+/* Vorlesen */
+const WARTEZEIT_MS = 7000;
+function naechsteVorlesen() {
+  const u = aktuelleUebung;
+  const e = waehle(u.pool, u.inRunde);
+  u.inRunde.add(e.id); merkeGesehen(e);
+  u.eintrag = e; u.silbe = 0; u.versuche = 0; u.hilfeGenutzt = false; u.fehlversuchFinal = 0; u.gesperrt = false; u.uebersprungen = false;
+  u.hilfe = stand.stufe === 2 && e.silben.length > 1;
+  u.statusText = u.hilfe ? "Lies Silbe für Silbe." : "Lies vor.";
+  u.basisAufgabe = merkeBasis(); u.basisSilbe = u.basisAufgabe;
+  fortschritt(document.getElementById("fortV"), u.nr);
+  zeigeWort(document.getElementById("wortV"), e, { hilfe: u.hilfe });
+  zuhoeren();
+}
+function zuhoeren() {
+  const u = aktuelleUebung; if (!u || u.beendet) return;
+  clearTimeout(u.timer);
+  u.timer = setTimeout(nichtErkannt, WARTEZEIT_MS);
+  erkennung.starten(gehoert);
+  zeigeMic();
+}
+// Merkt sich, wie viel schon gehört wurde, damit nur Neues zählt
+function merkeBasis() { return { sitzung: erkennung.sitzung, laengen: Object.assign({}, erkennung.letzte) }; }
+function nurNeu(texte, index, basis) {
+  if (!basis || basis.sitzung !== erkennung.sitzung) return texte;
+  const alt = basis.laengen[index] || "";
+  return texte.map(t => (alt && t.startsWith(alt)) ? t.slice(alt.length) : t);
+}
+function zielJetzt(u) { return u.hilfe ? u.eintrag.silben[u.silbe] : u.eintrag.wort; }
+function gehoert(alleTexte, final, index) {
+  const u = aktuelleUebung; if (!u || u.art !== "vorlesen" || u.gesperrt) return;
+  const seitAufgabe = nurNeu(alleTexte, index, u.basisAufgabe);
+  const seitSilbe = nurNeu(alleTexte, index, u.basisSilbe);
+  // ganzes Wort erkannt: alle Silben geschafft
+  if (seitAufgabe.some(t => passt(t, u.eintrag.wort))) { erkannt(true); return; }
+  if (u.hilfe && seitSilbe.some(t => passt(t, zielJetzt(u)))) { erkannt(false); return; }
+  if (final) {
+    u.fehlversuchFinal++;
+    if (u.fehlversuchFinal >= 2) { u.fehlversuchFinal = 0; nichtErkannt(); }
+  }
+}
+function erkannt(ganzesWort) {
+  const u = aktuelleUebung;
+  const el = document.getElementById("wortV");
+  if (u.hilfe && !ganzesWort && u.silbe < u.eintrag.silben.length - 1) {
+    u.silbe++; u.versuche = 0; u.fehlversuchFinal = 0; u.basisSilbe = merkeBasis();
+    setzeHilfe(el, u.silbe);
+    clearTimeout(u.timer); u.timer = setTimeout(nichtErkannt, WARTEZEIT_MS);
+    return;
+  }
+  aufgabeAbschliessen(!u.uebersprungen);
+}
+function aufgabeAbschliessen(zaehltRichtig) {
+  const u = aktuelleUebung; if (!u || u.gesperrt) return;
+  u.gesperrt = true; clearTimeout(u.timer);
+  const el = document.getElementById("wortV");
+  setzeHilfe(el, 99);
+  if (zaehltRichtig) {
+    ergebnis(true);
+    const r = el.getBoundingClientRect(); lob(r.left + r.width / 2 - 30, r.top - 20);
+  }
+  setTimeout(() => { if (aktuelleUebung === u) aufgabeFertig(); }, 1100);
+}
+async function nichtErkannt() {
+  const u = aktuelleUebung; if (!u || u.gesperrt || u.art !== "vorlesen") return;
+  clearTimeout(u.timer);
+  u.versuche++;
+  if (u.versuche >= 2) {
+    // Notausgang: weiter, zählt weder richtig noch falsch
+    u.uebersprungen = true;
+    weiterOhneWertung();
+    return;
+  }
+  // "Hör mal" und vorsprechen
+  u.gesperrt = true;
+  erkennung.stoppen();
+  const st = document.getElementById("statusV");
+  st.textContent = "Hör mal …";
+  await sprich("Hör mal.", 0.9);
+  await sprich(silbeSprechbar(zielJetzt(u)), 0.7);
+  if (aktuelleUebung !== u) return;
+  u.gesperrt = false; u.fehlversuchFinal = 0;
+  u.statusText = "Jetzt du!";
+  zuhoeren();
+}
+function weiterOhneWertung() {
+  const u = aktuelleUebung;
+  if (u.hilfe && u.silbe < u.eintrag.silben.length - 1) {
+    u.silbe++; u.versuche = 0; u.fehlversuchFinal = 0; u.basisSilbe = merkeBasis();
+    setzeHilfe(document.getElementById("wortV"), u.silbe);
+    u.statusText = "Lies weiter.";
+    zuhoeren();
+    return;
+  }
+  aufgabeAbschliessen(false);
+}
+document.getElementById("wortV").addEventListener("click", ev => {
+  // Kind tippt auf die Silbe: weiter (Notausgang)
+  const u = aktuelleUebung; if (!u || u.art !== "vorlesen" || u.gesperrt) return;
+  u.uebersprungen = true;
+  weiterOhneWertung();
+});
+document.getElementById("micKnopf").addEventListener("click", () => {
+  const u = aktuelleUebung; if (!u) return;
+  erkennung.fehler = null;
+  erkennung.stoppen();
+  setTimeout(() => { if (aktuelleUebung === u && !u.gesperrt) zuhoeren(); }, 150);
+});
+document.getElementById("erwRichtig").addEventListener("click", () => {
+  const u = aktuelleUebung; if (!u || u.art !== "vorlesen") return;
+  u.gesperrt = false;
+  aufgabeAbschliessen(true);
+});
+
+/* Echt oder Quatsch */
+function naechsteEQ() {
+  const u = aktuelleUebung;
+  const quatsch = Math.random() < 0.5;
+  const e = waehle(quatsch ? u.poolQ : u.pool, u.inRunde);
+  u.inRunde.add(e.id); merkeGesehen(e);
+  u.eintrag = e; u.gesperrt = false;
+  fortschritt(document.getElementById("fortE"), u.nr);
+  zeigeWort(document.getElementById("wortE"), e);
+  document.getElementById("hinweisE").textContent = "";
+}
+function antwortEQ(sagtEcht, knopf) {
+  const u = aktuelleUebung; if (!u || u.gesperrt) return;
+  u.gesperrt = true;
+  const istEcht = u.eintrag.typ !== "Quatsch";
+  const richtig = sagtEcht === istEcht;
+  ergebnis(richtig);
+  const h = document.getElementById("hinweisE");
+  if (richtig) {
+    const r = knopf.getBoundingClientRect(); lob(r.left + r.width / 2 - 30, r.top - 30);
+    h.textContent = istEcht ? "Ja, das gibt es!" : "Stimmt, das gibt es nicht!";
+    setTimeout(() => { if (aktuelleUebung === u) aufgabeFertig(); }, 1100);
+  } else {
+    h.textContent = istEcht ? "Schau noch mal: Das gibt es wirklich. 😊" : "Schau noch mal: Das ist ein Quatschwort. 👾";
+    sprich(u.eintrag.typ === "Quatsch" ? "Das ist ein Quatschwort." : "Das gibt es wirklich.", 0.9);
+    setTimeout(() => { if (aktuelleUebung === u) aufgabeFertig(); }, 2600);
+  }
+}
+document.getElementById("eqEcht").addEventListener("click", ev => antwortEQ(true, ev.currentTarget));
+document.getElementById("eqQuatsch").addEventListener("click", ev => antwortEQ(false, ev.currentTarget));
+
+/* ---------- Knöpfe Start ---------- */
+document.getElementById("wahlVorlesen").addEventListener("click", () => rundeStarten("vorlesen"));
+document.getElementById("wahlEQ").addEventListener("click", () => rundeStarten("eq"));
+document.getElementById("nochmal").addEventListener("click", ev => rundeStarten(ev.currentTarget.dataset.art || "vorlesen"));
+document.querySelectorAll("[data-heim]").forEach(b => b.addEventListener("click", startAnzeigen));
+function tonUmschalten() { stand.ton = !stand.ton; if (!stand.ton && window.speechSynthesis) speechSynthesis.cancel(); speichern(); tonSymbol(); }
+document.getElementById("tonKnopf").addEventListener("click", tonUmschalten);
+document.querySelectorAll("[data-ton]").forEach(b => b.addEventListener("click", tonUmschalten));
+
+/* ---------- Dialoge ---------- */
+function oeffne(id) { document.getElementById(id).classList.add("on"); }
+function schliesse(id) { document.getElementById(id).classList.remove("on"); }
+function meldung(titel, text) {
+  document.getElementById("meldungTitel").textContent = titel;
+  document.getElementById("meldungText").textContent = text;
+  oeffne("meldung");
+}
+document.getElementById("meldungOk").addEventListener("click", () => schliesse("meldung"));
+document.getElementById("datenschutzOk").addEventListener("click", () => {
+  stand.datenschutzGesehen = true; speichern(); schliesse("datenschutz");
+  // Stimmen laden (iOS liefert sie oft erst nach einer Berührung)
+  stimmeWaehlen();
+});
+document.getElementById("datenschutzZeigen").addEventListener("click", () => oeffne("datenschutz"));
+
+/* Elternsperre: Malaufgabe */
+let sperreLoesung = 0, sperreText = "";
+function sperreOeffnen() {
+  const a = 3 + Math.floor(Math.random() * 7), b = 3 + Math.floor(Math.random() * 7);
+  sperreLoesung = a * b; sperreText = "";
+  document.getElementById("sperreAufgabe").textContent = a + " × " + b;
+  document.getElementById("sperreEingabe").textContent = "";
+  oeffne("sperre");
+}
+(function tastenBauen() {
+  const t = document.getElementById("sperreTasten");
+  ["1","2","3","4","5","6","7","8","9","⌫","0","OK"].forEach(z => {
+    const b = document.createElement("button"); b.textContent = z;
+    b.addEventListener("click", () => {
+      if (z === "⌫") sperreText = sperreText.slice(0, -1);
+      else if (z === "OK") {
+        if (parseInt(sperreText, 10) === sperreLoesung) { schliesse("sperre"); elternAnzeigen(); return; }
+        sperreText = "";
+        document.getElementById("sperreEingabe").textContent = "";
+        sperreOeffnen(); return;
+      } else if (sperreText.length < 3) sperreText += z;
+      document.getElementById("sperreEingabe").textContent = sperreText;
+    });
+    t.appendChild(b);
+  });
+})();
+document.getElementById("sperreAbbruch").addEventListener("click", () => schliesse("sperre"));
+document.getElementById("elternKnopf").addEventListener("click", sperreOeffnen);
+
+/* ---------- Elternbereich ---------- */
+function elternAnzeigen() {
+  beendeUebung();
+  zeige("eltern");
+  elternAktualisieren();
+}
+function elternAktualisieren() {
+  const s = String(stand.stufe), liste = stand.ergebnisse[s] || [];
+  document.getElementById("standText").textContent =
+    "Aktuelle Stufe: " + stand.stufe + " von " + EINSTELLUNGEN.maxStufe + ". Gewertete Aufgaben auf dieser Stufe: " + liste.length +
+    " (davon richtig: " + liste.filter(Boolean).length + "). Aufstieg bei " + EINSTELLUNGEN.schwelleRichtig + " richtigen von den letzten " +
+    EINSTELLUNGEN.schwelleVon + ". Insgesamt geübt: " + stand.geuebt + " Aufgaben.";
+  document.querySelectorAll("[data-stufe]").forEach(b => b.classList.toggle("akt", b.dataset.stufe === s));
+  // Kacheln
+  const k = document.getElementById("kacheln"); k.innerHTML = "";
+  const frei = new Set(stand.laute);
+  LAUTE.forEach(l => {
+    const b = document.createElement("button");
+    b.className = "kachel" + (frei.has(l.key) ? " an" : "");
+    const gross = document.createElement("span"); gross.className = "schul"; gross.textContent = l.anzeige;
+    const klein = document.createElement("small"); klein.textContent = l.art === "Umlaut" ? "Umlaut" : "";
+    b.append(gross, klein);
+    b.addEventListener("click", () => {
+      const set = new Set(stand.laute);
+      if (set.has(l.key)) set.delete(l.key); else set.add(l.key);
+      stand.laute = LAUTE.map(x => x.key).filter(x => set.has(x));
+      speichern(); elternAktualisieren();
+    });
+    k.appendChild(b);
+  });
+  const p1v = poolVorlesen(1).length, p2v = poolVorlesen(2).length;
+  const p1e = poolEQ(1, "Wort").length + poolEQ(1, "Quatsch").length, p2e = poolEQ(2, "Wort").length + poolEQ(2, "Quatsch").length;
+  document.getElementById("poolInfo").textContent =
+    "Mit diesen Lauten verfügbar: Stufe 1 – " + p1v + " zum Vorlesen, " + p1e + " für Echt oder Quatsch. Stufe 2 – " + p2v + " zum Vorlesen, " + p2e + " für Echt oder Quatsch.";
+  // Sicherung
+  const tage = stand.letzterExport ? Math.floor((Date.now() - stand.letzterExport) / 86400000) : null;
+  document.getElementById("exportInfo").textContent = stand.letzterExport
+    ? "Zuletzt gesichert: " + new Date(stand.letzterExport).toLocaleDateString("de-DE") + "." : "Noch nie gesichert.";
+  const w = document.getElementById("sicherungsWarnung");
+  w.innerHTML = "";
+  if (stand.geuebt > 0 && (tage === null || tage >= 7)) {
+    const d = document.createElement("div"); d.className = "warn";
+    d.textContent = "Tipp: Der Übungsstand wurde " + (tage === null ? "noch nie" : "seit " + tage + " Tagen nicht mehr") + " gesichert. Bitte unten „Stand als Datei sichern“ tippen.";
+    w.appendChild(d);
+  }
+  // Spracherkennung
+  document.getElementById("srInfo").textContent = SR
+    ? "Spracherkennung ist in diesem Browser vorhanden." + (window.navigator.standalone ? " Achtung: Die App läuft gerade als Home-Bildschirm-App, dort funktioniert die Erkennung meist nicht." : "")
+    : "Spracherkennung ist in diesem Browser nicht vorhanden. Bitte Safari verwenden und die App nicht als Web-App öffnen.";
+}
+document.querySelectorAll("[data-stufe]").forEach(b => b.addEventListener("click", () => {
+  stand.stufe = parseInt(b.dataset.stufe, 10); speichern(); elternAktualisieren();
+}));
+
+/* Export / Import */
+document.getElementById("exportKnopf").addEventListener("click", async () => {
+  stand.letzterExport = Date.now(); speichern();
+  const inhalt = JSON.stringify({ app: "lese-lern-app", version: VERSION, exportiert: new Date().toISOString(), stand }, null, 2);
+  const datum = new Date().toISOString().slice(0, 10);
+  const name = "Lesestand-" + datum + ".json";
+  const blob = new Blob([inhalt], { type: "application/json" });
+  try {
+    const datei = new File([blob], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+      await navigator.share({ files: [datei], title: name });
+      elternAktualisieren(); return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") { stand.letzterExport = null; speichern(); elternAktualisieren(); return; } }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  elternAktualisieren();
+});
+document.getElementById("importKnopf").addEventListener("click", () => document.getElementById("importDatei").click());
+document.getElementById("importDatei").addEventListener("change", ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.app !== "lese-lern-app" || !d.stand || !Array.isArray(d.stand.laute)) throw new Error("Format");
+      stand = Object.assign(neuerStand(), d.stand, { datenschutzGesehen: true });
+      speichern(); elternAktualisieren();
+      meldung("Eingelesen", "Der gesicherte Stand vom " + new Date(d.exportiert).toLocaleDateString("de-DE") + " ist wieder da.");
+    } catch (e) { meldung("Datei passt nicht", "Diese Datei ist kein gesicherter Übungsstand der Lese-App."); }
+    ev.target.value = "";
+  };
+  r.readAsText(f);
+});
+
+/* ---------- Start ---------- */
+startAnzeigen();
+if (!stand.datenschutzGesehen) oeffne("datenschutz");
+document.addEventListener("visibilitychange", () => { if (document.hidden && aktuelleUebung) { erkennung.stoppen(); } else if (!document.hidden && aktuelleUebung && aktuelleUebung.art === "vorlesen" && !aktuelleUebung.gesperrt) { zeigeMic(); } });
+</script>
+</body>
