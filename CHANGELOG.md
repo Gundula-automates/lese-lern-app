@@ -2,6 +2,22 @@
 
 Alle nennenswerten Änderungen an der Lese-Lern-App. Neueste Version oben.
 
+## [2.0] – 2026-12-20 – Phase 2: Stufen 3–5
+
+### Neu
+- Stufen 3 bis 5: zweisilbig ohne Hilfe, dreisilbig mit Silbenhilfe, dreisilbig ohne Hilfe. Ab Stufe 3 kommt etwa jede dritte Vorlese-Aufgabe zur Wiederholung aus Wörtern mit einer Silbe weniger.
+- Wortliste: 28 dreisilbige Wörter und 8 dreisilbige Sätze, nur aus Startlauten (die Sätze werden ab Version 2.1 genutzt). Dreisilbige Quatschwörter gibt es bewusst nicht; „Echt oder Quatsch“ nutzt ab Stufe 2 zweisilbige Wörter.
+- Stufen-Weg endet mit einem Pokal 🏆 und der nächsten Stufe.
+- Elternbereich: Stufen 1–5 zum Testen wählbar, verfügbare Aufgaben je Stufe.
+
+### Geändert
+- Für den Aufstieg zählt nur noch das Vorlesen. „Echt oder Quatsch“ ist reine Übung. Ein gespeicherter Stand wird beim ersten Öffnen angepasst: Einträge „falsch“ (konnten nur aus „Echt oder Quatsch“ stammen) werden entfernt.
+
+### Erkennung
+- Erste Silbe: Alle Endkonsonanten müssen aus derselben Lautgruppe da sein („Sand“ ≠ „Zahn“, „Ham“ = „Hand“ bleibt).
+- Weiches R am Anfang: Bei Silben mit R-Anlaut zählt auch der Vokal allein („Oh“ für „Ro“), aber nur in der Silbenhilfe bei der ersten Silbe (danach muss das ganze Wort mit R kommen) und bei Einzelsilben erst nach „Hör mal“. Andere Anlaute („No“, „So“) bleiben abgelehnt.
+- Regressionstest um 20 Fälle erweitert (74 Fälle), Testablauf gegen Zeitgeber früherer Fälle abgesichert.
+
 ## [1.9] – 2026-12-20 – Abschluss Phase 1
 
 Auf dem iPad getestet und als Phase 1 abgenommen.

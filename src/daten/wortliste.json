@@ -1378,6 +1378,78 @@
    "x": null
   },
   {
+   "w": "Der Tornado rast.",
+   "s": "Der Tor·na·do rast.",
+   "t": "Satz",
+   "n": 3,
+   "e": "🌪️",
+   "l": null,
+   "x": null
+  },
+  {
+   "w": "Mein Motorrad ist rot.",
+   "s": "Mein Mo·tor·rad ist rot.",
+   "t": "Satz",
+   "n": 3,
+   "e": "🏍️",
+   "l": null,
+   "x": null
+  },
+  {
+   "w": "Anna isst eine Sardine.",
+   "s": "An·na isst ei·ne Sar·di·ne.",
+   "t": "Satz",
+   "n": 3,
+   "e": "🐟",
+   "l": null,
+   "x": null
+  },
+  {
+   "w": "Der Matrose rudert.",
+   "s": "Der Ma·tro·se ru·dert.",
+   "t": "Satz",
+   "n": 3,
+   "e": "🚣",
+   "l": null,
+   "x": null
+  },
+  {
+   "w": "Im Ritterturm ist ein Diamant.",
+   "s": "Im Rit·ter·turm ist ein Di·a·mant.",
+   "t": "Satz",
+   "n": 3,
+   "e": "💎",
+   "l": null,
+   "x": null
+  },
+  {
+   "w": "Timo isst Sandtorte.",
+   "s": "Ti·mo isst Sand·tor·te.",
+   "t": "Satz",
+   "n": 3,
+   "e": "🍰",
+   "l": null,
+   "x": null
+  },
+  {
+   "w": "Meine Teetasse ist rot.",
+   "s": "Mei·ne Tee·tas·se ist rot.",
+   "t": "Satz",
+   "n": 3,
+   "e": "☕",
+   "l": null,
+   "x": null
+  },
+  {
+   "w": "Tim rennt in der Arena.",
+   "s": "Tim rennt in der A·re·na.",
+   "t": "Satz",
+   "n": 3,
+   "e": "🏟️",
+   "l": null,
+   "x": null
+  },
+  {
    "w": "Mut",
    "s": "Mut",
    "t": "Wort",
@@ -2104,6 +2176,258 @@
    "n": 3,
    "e": "⏱️",
    "l": "M i n u t e n",
+   "x": null
+  },
+  {
+   "w": "Sardine",
+   "s": "Sar·di·ne",
+   "t": "Wort",
+   "n": 3,
+   "e": "🐟",
+   "l": "S a r d i n e",
+   "x": null
+  },
+  {
+   "w": "Sardinen",
+   "s": "Sar·di·nen",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "S a r d i n e n",
+   "x": null
+  },
+  {
+   "w": "Tornado",
+   "s": "Tor·na·do",
+   "t": "Wort",
+   "n": 3,
+   "e": "🌪️",
+   "l": "T o r n a d o",
+   "x": null
+  },
+  {
+   "w": "Tornados",
+   "s": "Tor·na·dos",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "T o r n a d o s",
+   "x": null
+  },
+  {
+   "w": "Matrose",
+   "s": "Ma·tro·se",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "M a t r o s e",
+   "x": null
+  },
+  {
+   "w": "Matrosen",
+   "s": "Ma·tro·sen",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "M a t r o s e n",
+   "x": null
+  },
+  {
+   "w": "Rosine",
+   "s": "Ro·si·ne",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "R o s i n e",
+   "x": null
+  },
+  {
+   "w": "Rosinen",
+   "s": "Ro·si·nen",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "R o s i n e n",
+   "x": null
+  },
+  {
+   "w": "Diamant",
+   "s": "Di·a·mant",
+   "t": "Wort",
+   "n": 3,
+   "e": "💎",
+   "l": "D i a m a n t",
+   "x": null
+  },
+  {
+   "w": "Motorrad",
+   "s": "Mo·tor·rad",
+   "t": "Wort",
+   "n": 3,
+   "e": "🏍️",
+   "l": "M o t o r r a d",
+   "x": null
+  },
+  {
+   "w": "Motoren",
+   "s": "Mo·to·ren",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "M o t o r e n",
+   "x": null
+  },
+  {
+   "w": "Oase",
+   "s": "O·a·se",
+   "t": "Wort",
+   "n": 3,
+   "e": "🏝️",
+   "l": "O a s e",
+   "x": null
+  },
+  {
+   "w": "Oasen",
+   "s": "O·a·sen",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "O a s e n",
+   "x": null
+  },
+  {
+   "w": "Arena",
+   "s": "A·re·na",
+   "t": "Wort",
+   "n": 3,
+   "e": "🏟️",
+   "l": "A r e n a",
+   "x": null
+  },
+  {
+   "w": "Teetasse",
+   "s": "Tee·tas·se",
+   "t": "Wort",
+   "n": 3,
+   "e": "☕",
+   "l": "T e e t a s s e",
+   "x": null
+  },
+  {
+   "w": "Sandtorte",
+   "s": "Sand·tor·te",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "S a n d t o r t e",
+   "x": null
+  },
+  {
+   "w": "Eistorte",
+   "s": "Eis·tor·te",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "Ei s t o r t e",
+   "x": null
+  },
+  {
+   "w": "Nusstorte",
+   "s": "Nuss·tor·te",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "N u s s t o r t e",
+   "x": null
+  },
+  {
+   "w": "Turnmatte",
+   "s": "Turn·mat·te",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "T u r n m a t t e",
+   "x": null
+  },
+  {
+   "w": "Osterei",
+   "s": "Os·ter·ei",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "O s t e r ei",
+   "x": null
+  },
+  {
+   "w": "Ruderer",
+   "s": "Ru·de·rer",
+   "t": "Wort",
+   "n": 3,
+   "e": "🚣",
+   "l": "R u d e r e r",
+   "x": null
+  },
+  {
+   "w": "Reisende",
+   "s": "Rei·sen·de",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "R ei s e n d e",
+   "x": null
+  },
+  {
+   "w": "Adresse",
+   "s": "A·dres·se",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "A d r e s s e",
+   "x": null
+  },
+  {
+   "w": "Termine",
+   "s": "Ter·mi·ne",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "T e r m i n e",
+   "x": null
+  },
+  {
+   "w": "Damenrad",
+   "s": "Da·men·rad",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "D a m e n r a d",
+   "x": null
+  },
+  {
+   "w": "Dominos",
+   "s": "Do·mi·nos",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "D o m i n o s",
+   "x": null
+  },
+  {
+   "w": "Radios",
+   "s": "Ra·di·os",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "R a d i o s",
+   "x": null
+  },
+  {
+   "w": "Ritterturm",
+   "s": "Rit·ter·turm",
+   "t": "Wort",
+   "n": 3,
+   "e": null,
+   "l": "R i t t e r t u r m",
    "x": null
   },
   {

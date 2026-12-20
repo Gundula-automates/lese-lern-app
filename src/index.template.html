@@ -6,7 +6,7 @@
 <meta name="format-detection" content="telephone=no">
 <title>Lesen lernen</title>
 <!--
-  Lese-Lern-App, Phase 1 (Grundversion), Version __VERSION__
+  Lese-Lern-App, Phase 2 (Ausbau Lesen), Version __VERSION__
   Schrift: abgeleitet von ABeeZee, Copyright 2011 The ABeeZee Project Authors
   (https://github.com/googlefonts/abeezee), SIL Open Font License 1.1, siehe OFL.txt im Repository.
   Auf die benötigten Zeichen reduziert und als „Schulschrift“ eingebettet; es wird nichts von fremden Servern geladen.
@@ -58,6 +58,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .weg .balken{width:340px;height:22px;border-radius:11px;background:#e5e7eb;overflow:hidden}
 .weg .balken i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:11px}
 .weg .sticker{font-size:44px}
+.weg .pokal{display:flex;flex-direction:column;align-items:center;line-height:1}
+.weg .pokal small{font-size:18px;margin-top:4px}
 .weg .sticker.grau{filter:grayscale(1);opacity:.35}
 .diagnose{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#f9fafb;border-radius:10px;padding:10px 14px;white-space:pre-wrap;min-height:40px;max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .wort{font-size:150px;line-height:1.25;white-space:nowrap;display:flex;align-items:baseline;justify-content:center;min-height:200px}
@@ -143,7 +145,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   </div>
   <h1 class="schul">Lesen</h1>
   <div class="stufe" id="stufeAnzeige"></div>
-  <div class="weg" id="weg"><div class="balken"><i id="wegBalken"></i></div><span class="sticker grau" id="wegSticker">🐾</span><span id="wegText"></span></div>
+  <div class="weg" id="weg"><div class="balken"><i id="wegBalken"></i></div><span class="pokal"><span class="sticker grau" id="wegSticker">🏆</span><small id="wegZiel"></small></span><span id="wegText"></span></div>
   <div class="wahl">
     <button id="wahlVorlesen"><span class="ico">🎤</span><span>Vorlesen</span></button>
     <button id="wahlEQ"><span class="ico">😊 👾</span><span>Echt oder Quatsch</span></button>
@@ -202,7 +204,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 
   <h3>Stand</h3>
   <p id="standText"></p>
-  <div class="reihe"><span>Stufe wählen (zum Testen):</span><button data-stufe="1">Stufe 1</button><button data-stufe="2">Stufe 2</button></div>
+  <div class="reihe"><span>Stufe wählen (zum Testen):</span><button data-stufe="1">Stufe 1</button><button data-stufe="2">Stufe 2</button><button data-stufe="3">Stufe 3</button><button data-stufe="4">Stufe 4</button><button data-stufe="5">Stufe 5</button></div>
 
   <h3>Laute freischalten</h3>
   <p class="info">Grün = freigeschaltet. Ein Eintrag kommt erst dran, wenn alle seine Laute freigeschaltet sind.</p>
@@ -283,7 +285,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 const DATEN = __DATA__;
 const VERSION = "__VERSION__";
 const SPEICHER_KEY = "leseLernApp.v1";
-const EINSTELLUNGEN = { schwelleRichtig: 26, schwelleVon: 30, rundenGroesse: 10, maxStufe: 2, sternPreis: 5, sternAbGold: 7 };
+// Stufen: Silbenzahl der Einträge und ob die Silbenhilfe (nächste Silbe blass) aktiv ist
+const STUFEN = { 1: { silben: 1, hilfe: false }, 2: { silben: 2, hilfe: true }, 3: { silben: 2, hilfe: false }, 4: { silben: 3, hilfe: true }, 5: { silben: 3, hilfe: false } };
+// Ab Stufe 3 kommt etwa jede dritte Vorlese-Aufgabe aus Einträgen mit einer Silbe weniger
+const ANTEIL_VORSTUFE = 1 / 3;
+const EINSTELLUNGEN = { schwelleRichtig: 26, schwelleVon: 30, rundenGroesse: 10, maxStufe: 5, sternPreis: 5, sternAbGold: 7 };
 
 /* ---------- Laute ---------- */
 // Schlüssel eines Lauts: kleingeschrieben, z. B. "m", "ei", "sch"
@@ -303,7 +309,7 @@ EINTRAEGE.forEach(e => { if (e.laute) e.laute.forEach(k => { if (!LAUT_KEYS.has(
 /* ---------- Speicher ---------- */
 function neuerStand() {
   return {
-    version: 1, datenschutzGesehen: false, ton: true, stufe: 1,
+    version: 2, datenschutzGesehen: false, ton: true, stufe: 1,
     laute: LAUTE.filter(l => l.start).map(l => l.key),
     ergebnisse: { "1": [], "2": [] },   // true/false je gezählter Aufgabe
     geuebt: 0, sterne: 0, letzterExport: null, gesehen: {}
@@ -313,8 +319,17 @@ let stand;
 function laden() {
   try {
     const roh = localStorage.getItem(SPEICHER_KEY);
-    stand = roh ? Object.assign(neuerStand(), JSON.parse(roh)) : neuerStand();
+    stand = roh ? migriere(Object.assign(neuerStand(), JSON.parse(roh))) : neuerStand();
   } catch (e) { stand = neuerStand(); }
+}
+// Ab Version 2.0 zählt für den Aufstieg nur das Vorlesen. Vorlesen trägt nur „richtig“ ein,
+// ein „falsch“ kann also nur aus Echt oder Quatsch stammen und wird entfernt.
+function migriere(s) {
+  if ((s.version || 1) < 2) {
+    Object.keys(s.ergebnisse || {}).forEach(k => { s.ergebnisse[k] = s.ergebnisse[k].filter(Boolean); });
+    s.version = 2;
+  }
+  return s;
 }
 function speichern() {
   try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(stand)); }
@@ -330,8 +345,14 @@ function verfuegbar(e) {
   return e.laute.every(k => frei.has(k));
 }
 function poolVorlesen(stufe) {
-  const n = stufe === 1 ? 1 : 2;
+  const n = STUFEN[stufe].silben;
   return EINTRAEGE.filter(e => e.n === n && ["Silbe", "Wort", "Name"].includes(e.typ) && (n === 1 || e.typ !== "Silbe") && verfuegbar(e));
+}
+// Wiederholung ab Stufe 3: Wörter mit einer Silbe weniger (keine Einzelsilben)
+function poolVorstufe(stufe) {
+  if (stufe < 3) return [];
+  const n = STUFEN[stufe].silben - 1;
+  return EINTRAEGE.filter(e => e.n === n && ["Wort", "Name"].includes(e.typ) && verfuegbar(e));
 }
 function poolEQ(stufe, typ) {
   const n = stufe === 1 ? 1 : 2;
@@ -627,6 +648,7 @@ function wegAnzeigen() {
   document.getElementById("wegBalken").style.width = (fertig ? 100 : Math.min(100, Math.round(richtig / ziel * 100))) + "%";
   document.getElementById("wegSticker").classList.toggle("grau", !fertig);
   document.getElementById("wegText").textContent = fertig ? "Alle Stufen geschafft!" : "";
+  document.getElementById("wegZiel").textContent = fertig ? "" : stand.stufe < EINSTELLUNGEN.maxStufe ? "Stufe " + (stand.stufe + 1) : "Ziel";
 }
 function tonSymbol() { document.querySelectorAll("#tonKnopf,[data-ton]").forEach(b => b.textContent = stand.ton ? "🔊" : "🔇"); }
 function startAnzeigen() {
@@ -672,13 +694,15 @@ function rundeStarten(art) {
   beendeUebung();
   const pool = art === "vorlesen" ? poolVorlesen(stand.stufe) : poolEQ(stand.stufe, "Wort");
   const poolQ = art === "eq" ? poolEQ(stand.stufe, "Quatsch") : [];
+  const poolV = art === "vorlesen" ? poolVorstufe(stand.stufe) : [];
   if (pool.length < 3 || (art === "eq" && poolQ.length < 2)) {
     meldung("Noch zu wenig zum Üben", "Für diese Übung sind auf Stufe " + stand.stufe + " noch nicht genug Laute freigeschaltet. Ein Erwachsener kann im Elternbereich weitere Laute freischalten.");
     return;
   }
   const inRunde = new Set(), plaetze = [];
   for (let i = 0; i < EINSTELLUNGEN.rundenGroesse; i++) {
-    const e = art === "eq" && Math.random() < 0.5 ? waehle(poolQ, inRunde) : waehle(pool, inRunde);
+    const vorstufe = art === "vorlesen" && poolV.length >= 3 && Math.random() < ANTEIL_VORSTUFE;
+    const e = art === "eq" && Math.random() < 0.5 ? waehle(poolQ, inRunde) : waehle(vorstufe ? poolV : pool, inRunde);
     inRunde.add(e.id); plaetze.push({ eintrag: e, status: "offen", gewertet: false });
   }
   aktuelleUebung = { art, plaetze, pos: 0, sternVergeben: false, amEnde: false };
@@ -765,7 +789,7 @@ function rundenEnde() {
     if (stand.sterne === EINSTELLUNGEN.sternPreis) { icon = "🎮"; text = "Juhu, fünf Sterne! Das Spiel kommt bald."; }
   }
   if (aufgestiegen === "neu") { icon = "🏆"; text = "Toll! Du bist jetzt auf Stufe " + stand.stufe + "."; ansagen = true; }
-  else if (aufgestiegen === "max") { icon = "🏆"; text = "Toll! Stufe " + stand.stufe + " ist geschafft. Bald kommen neue Stufen."; ansagen = true; }
+  else if (aufgestiegen === "max") { icon = "🏆"; text = "Toll! Du hast alle Stufen geschafft!"; ansagen = true; }
   aufgestiegen = null;
   if (ansagen) sprich(text, 0.9);
   const blaue = u.plaetze.filter(p => p.status === "blau").length;
@@ -787,7 +811,7 @@ function stilleUhr(u) { clearTimeout(u.timer); u.timer = setTimeout(nichtErkannt
 function ladeVorlesen(e) {
   const u = aktuelleUebung;
   u.eintrag = e; u.silbe = 0; u.versuche = 0; u.hilfeGenutzt = false; u.fehlversuchFinal = 0; u.gesperrt = false; u.uebersprungen = false; u.vorgelesen = false; u.hoertNicht = false; u.etwasGehoert = false; u.wartetAufTipp = null;
-  u.hilfe = stand.stufe === 2 && e.silben.length > 1;
+  u.hilfe = STUFEN[stand.stufe].hilfe && e.silben.length > 1;
   u.statusText = u.hilfe ? "Lies die erste Silbe." : "Lies vor.";
   u.basisAufgabe = merkeBasis(); u.basisSilbe = u.basisAufgabe;
   zeigeWort(document.getElementById("wortV"), e, { hilfe: u.hilfe });
@@ -811,20 +835,25 @@ function zielJetzt(u) { return u.hilfe ? u.eintrag.silben.slice(0, u.silbe + 1).
 // Erste Silbe großzügig: Safari macht aus Silben gern Wörter („Ro“ → „Rose“, „Ham“ → „Hand“).
 // Es zählt, wenn das Gehörte mit dem Anlaut und dem Vokal der Silbe beginnt.
 // Hat die Silbe einen Endkonsonanten, muss der gehörte aus derselben Lautgruppe sein („Ham“ = „Hand“, „Tin“ ≠ „Tief“).
-function anfangPasst(gehoert, silbe) {
+// Alle Endkonsonanten der Silbe müssen der Reihe nach aus derselben Lautgruppe da sein („Sand“ ≠ „Zahn“).
+// ohneR: Safari verschluckt ein weiches R am Anfang („Ro“ → „Oh“). Dann zählt bei Silben mit R-Anlaut auch der Vokal allein.
+function anfangPasst(gehoert, silbe, ohneR) {
   const z = norm(silbe), m = z.match(/^[^aeiouäöü]*[aeiouäöü]+/); if (!m) return false;
-  const anfang = klasse(m[0]), ende = z[m[0].length];
+  const anfaenge = [klasse(m[0])];
+  if (ohneR && /^r[aeiouäöü]/.test(z)) anfaenge.push(klasse(m[0].slice(1)));
+  const ende = klasse(z.slice(m[0].length));
   return norm(gehoert).split(" ").some(t => {
     t = klasse(ohneHauch(t, z));
-    if (!t.startsWith(anfang)) return false;
-    if (!ende) return true;
-    const danach = t[anfang.length];
-    return !!danach && lautgruppe(danach) === lautgruppe(klasse(ende));
+    return anfaenge.some(anfang => {
+      if (!t.startsWith(anfang)) return false;
+      const danach = t.slice(anfang.length);
+      return [...ende].every((c, i) => !!danach[i] && lautgruppe(danach[i]) === lautgruppe(c));
+    });
   });
 }
 function silbePasst(u, t) {
   if (passt(t, zielJetzt(u))) return true;
-  if (u.silbe === 0) return anfangPasst(t, u.eintrag.silben[0]);
+  if (u.silbe === 0) return anfangPasst(t, u.eintrag.silben[0], true);   // danach muss das ganze Wort mit R kommen
   return passt(t, u.eintrag.silben[u.silbe]);   // Kind liest nur die neue Silbe: zählt nur bei genauem Treffer
 }
 const diagnoseListe = [];
@@ -846,7 +875,7 @@ function gehoert(alleTexte, final, index) {
   u.etwasGehoert = true; u.stille = 0; stilleUhr(u);
   // Ganzes Wort erkannt: geschafft (flüssiges Lesen geht vor; die App ist Hilfe, kein Schiedsrichter)
   const einzelSilbe = u.eintrag.typ === "Silbe" && u.eintrag.silben.length === 1;   // „Ro“ darf als „Rose“ gehört werden
-  let treffer = seitAufgabe.find(t => passt(t, u.eintrag.wort) || (einzelSilbe && anfangPasst(t, u.eintrag.wort)));
+  let treffer = seitAufgabe.find(t => passt(t, u.eintrag.wort) || (einzelSilbe && anfangPasst(t, u.eintrag.wort, u.versuche > 0)));
   if (treffer !== undefined) { diagnose(u.eintrag.wort, treffer, "✓"); erkannt(true); return; }
   treffer = u.hilfe ? seitSilbe.find(t => silbePasst(u, t)) : undefined;
   if (treffer !== undefined) { diagnose(zielJetzt(u), treffer, "✓"); erkannt(false); return; }
@@ -991,9 +1020,8 @@ function antwortEQ(sagtEcht, knopf) {
   u.gesperrt = true;
   const istEcht = u.eintrag.typ !== "Quatsch";
   const richtig = sagtEcht === istEcht;
-  // Ein Fehler zählt nur beim ersten Versuch eines Platzes, ein Erfolg immer
+  // Zählt nicht für den Aufstieg (ab 2.0 nur Vorlesen); gold/blau zeigt nur den Stand der Runde
   const pl = u.plaetze[u.pos];
-  if (richtig || !pl.gewertet) ergebnis(richtig);
   pl.gewertet = true;
   const pos = u.pos;
   const h = document.getElementById("hinweisE");
@@ -1092,7 +1120,7 @@ function elternAnzeigen() {
 function elternAktualisieren() {
   const s = String(stand.stufe), liste = stand.ergebnisse[s] || [];
   document.getElementById("standText").textContent =
-    "Aktuelle Stufe: " + stand.stufe + " von " + EINSTELLUNGEN.maxStufe + ". Gewertete Aufgaben auf dieser Stufe: " + liste.length +
+    "Aktuelle Stufe: " + stand.stufe + " von " + EINSTELLUNGEN.maxStufe + ". Gewertete Vorlese-Aufgaben auf dieser Stufe: " + liste.length +
     " (davon richtig: " + liste.filter(Boolean).length + "). Aufstieg bei " + EINSTELLUNGEN.schwelleRichtig + " richtigen von den letzten " +
     EINSTELLUNGEN.schwelleVon + ". Insgesamt geübt: " + stand.geuebt + " Aufgaben.";
   document.querySelectorAll("[data-stufe]").forEach(b => b.classList.toggle("akt", b.dataset.stufe === s));
@@ -1113,10 +1141,10 @@ function elternAktualisieren() {
     });
     k.appendChild(b);
   });
-  const p1v = poolVorlesen(1).length, p2v = poolVorlesen(2).length;
-  const p1e = poolEQ(1, "Wort").length + poolEQ(1, "Quatsch").length, p2e = poolEQ(2, "Wort").length + poolEQ(2, "Quatsch").length;
-  document.getElementById("poolInfo").textContent =
-    "Mit diesen Lauten verfügbar: Stufe 1 – " + p1v + " zum Vorlesen, " + p1e + " für Echt oder Quatsch. Stufe 2 – " + p2v + " zum Vorlesen, " + p2e + " für Echt oder Quatsch.";
+  const eq = st => poolEQ(st, "Wort").length + poolEQ(st, "Quatsch").length;
+  document.getElementById("poolInfo").textContent = "Mit diesen Lauten verfügbar (zum Vorlesen / für Echt oder Quatsch): " +
+    [1, 3, 5].map(st => "Stufe " + (st === 1 ? "1" : st === 3 ? "2–3" : "4–5") + ": " + poolVorlesen(st).length + " / " + eq(st)).join(" · ") +
+    ". Echt oder Quatsch nutzt ab Stufe 2 zweisilbige Wörter.";
   // Sicherung
   const tage = stand.letzterExport ? Math.floor((Date.now() - stand.letzterExport) / 86400000) : null;
   document.getElementById("exportInfo").textContent = stand.letzterExport
@@ -1166,7 +1194,7 @@ document.getElementById("importDatei").addEventListener("change", ev => {
     try {
       const d = JSON.parse(r.result);
       if (d.app !== "lese-lern-app" || !d.stand || !Array.isArray(d.stand.laute)) throw new Error("Format");
-      stand = Object.assign(neuerStand(), d.stand, { datenschutzGesehen: true });
+      stand = migriere(Object.assign(neuerStand(), d.stand, { datenschutzGesehen: true }));
       speichern(); elternAktualisieren();
       meldung("Eingelesen", "Der gesicherte Stand vom " + new Date(d.exportiert).toLocaleDateString("de-DE") + " ist wieder da.");
     } catch (e) { meldung("Datei passt nicht", "Diese Datei ist kein gesicherter Übungsstand der Lese-App."); }

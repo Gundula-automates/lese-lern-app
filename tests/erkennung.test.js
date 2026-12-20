@@ -1,9 +1,9 @@
 const { chromium } = require('playwright');
 const path = require('path');
 // Regressionstest der Spracherkennungs-Wertung: echte Verhörer aus den Diagnose-Protokollen der iPad-Tests
-// (v1.4–v1.8), durch den echten Ablauf der App geschickt. Aufruf: node tests/erkennung.test.js (benötigt Playwright)
+// (v1.4–v1.9), durch den echten Ablauf der App geschickt. Aufruf: node tests/erkennung.test.js (benötigt Playwright)
 const FAELLE = [
-  // [Wort, Schritt (0 = erste Silbe, 1 = zusammen, 'w' = ohne Silbenhilfe), gehört, erwartet]
+  // [Wort, Schritt (0 = erste Silbe, 1 = zusammen, 'w' = ohne Silbenhilfe, 'w2' = ohne Silbenhilfe nach „Hör mal“), gehört, erwartet]
   ['Mi','w','Nie',false], ['Mi','w','Wie',false], ['Mi','w','Mi',true], ['Do','w','Do',true], ['Do','w','Dose',true],
   ['der','w','Der',true], ['Dose','w','Dose',true],
   ['Eimer','w','Eimer',true], ['Eimer',0,'Hi',true], ['Eimer',0,'Ei',true], ['Ei','w','Hi',true], ['Ei','w','Ei',true],
@@ -19,6 +19,12 @@ const FAELLE = [
   ['Torte',1,'Tore',false], ['Torte',0,'1000',false], ['Toni',1,'Toni',true], ['Sei','w','C',false], ['Sei','w','CD',false], ['Sei','w','Sei',true],
   // v1.8-Test: gleich klingende Schreibung
   ['Matte',1,'Mathe',true], ['Matte',1,'Mathe Mathe',true], ['Matte',1,'Warte',false], ['Matte',0,'Matze',true], ['Ratte',1,'Ratte',true],
+  // v1.9-Test (2.0): alle Endkonsonanten der ersten Silbe; weiches R am Anfang
+  ['Sandmann',0,'Zahn',false], ['Sandmann',0,'Sand',true], ['Sandmann',0,'Sandmann',true], ['Sandmann',0,'Sahne',false],
+  ['Rosa',0,'Oh',true], ['Rosa',0,'Oh oh',true], ['Rosa',0,'Oh Ros',true], ['Rosa',0,'No',false], ['Rosa',0,'So',false], ['Rosa',1,'Osa',false],
+  ['Ro','w','Oh',false], ['Ro','w2','Oh',true], ['Ro','w2','No',false], ['Ritter',0,'It',true], ['Ritter',0,'In',false],
+  // dreisilbige Wörter (Stufe 4 mit Silbenhilfe)
+  ['Motorrad',0,'Mo',true], ['Motorrad',1,'Motor',true], ['Motorrad',2,'Motorrad',true], ['Sardine',0,'Saft',false], ['Sardine',0,'Sar',true],
 ];
 (async () => {
   const b = await chromium.launch();
@@ -36,13 +42,18 @@ const FAELLE = [
   for (const [wort, schritt, gehoert, erwartet] of FAELLE) {
     const res = await p.evaluate(async ([wort, schritt, gehoert]) => {
       const e = EINTRAEGE.find(x => x.wort === wort); if (!e) return 'fehlt';
-      stand.stufe = schritt === 'w' ? 1 : 2;
-      aktuelleUebung.gesperrt = false; aktuelleUebung.ladung = (aktuelleUebung.ladung||0)+1;
+      stand.stufe = String(schritt)[0] === 'w' ? 1 : 2;
+      // frisches Übungsobjekt: Zeitgeber früherer Fälle (z. B. „Platz fertig“) laufen dann ins Leere
+      clearTimeout(aktuelleUebung.timer);
+      aktuelleUebung = Object.assign({}, aktuelleUebung, { gesperrt: false, ladung: (aktuelleUebung.ladung||0)+1 });
       ladeVorlesen(e);
       const u = aktuelleUebung;
-      if (schritt !== 'w' && !u.hilfe) return 'keine Hilfe';
-      if (schritt !== 'w') for (let i = 0; i < schritt; i++) { u.silbe = i + 1; }
+      const ohne = String(schritt)[0] === 'w';
+      if (schritt === 'w2') u.versuche = 1;
+      if (!ohne && !u.hilfe) return 'keine Hilfe';
+      if (!ohne) for (let i = 0; i < schritt; i++) { u.silbe = i + 1; }
       await new Promise(r => setTimeout(r, 30));
+      u.basisAufgabe = u.basisSilbe = null;   // jeder Fall wird für sich gewertet, auch wenn der Testerkenner nicht neu gestartet ist
       const vorher = { silbe: u.silbe, gesperrt: u.gesperrt };
       __say([gehoert], true);
       return (u.gesperrt && !vorher.gesperrt) || u.silbe !== vorher.silbe;

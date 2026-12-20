@@ -5,7 +5,7 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 
 **▶ Live:** https://gundula-automates.github.io/lese-lern-app/ (für Safari auf dem iPad, Querformat)
 
-| Start | Vorlesen (Stufe 2, Silbenhilfe) |
+| Start | Vorlesen (Stufe 4, Silbenhilfe) |
 |---|---|
 | ![Startseite](docs/start.png) | ![Vorlesen mit Silbenhilfe](docs/vorlesen.png) |
 | **Echt oder Quatsch** | **Elternbereich** |
@@ -17,18 +17,18 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 - **Silbenmethode:** Silben sind abwechselnd rot und blau. In den Stufen mit Hilfe ist nur die aktuelle Silbe kräftig, die nächste blass.
 - **Schulschrift:** Druckschrift mit rundem, einstöckigem a, I ohne Querstriche und a, n, u ohne Haken.
 - **Ermutigend statt prüfend:** Die Spracherkennung ist eine Hilfe, kein Schiedsrichter. Die App sagt beim Vorlesen nie „falsch“. Was sie nicht versteht, zählt weder als richtig noch als falsch.
-- **Adaptiv:** Aufstieg in die nächste Stufe bei 26 richtigen von den letzten 30 gewerteten Aufgaben.
+- **Adaptiv:** Aufstieg in die nächste Stufe bei 26 richtigen von den letzten 30 gewerteten Vorlese-Aufgaben. Tippübungen sind Übung, der Aufstieg verlangt lautes Lesen.
 
-## Funktionen (Phase 1)
+## Funktionen
 
 | Bereich | Umfang |
 |---|---|
 | Vorlesen | Silben und Wörter laut lesen, die App hört über die Spracherkennung zu. Mit Silbenhilfe werden die Silben zusammengezogen („To“ → „Toma“ → „Tomate“); wird das ganze Wort flüssig gelesen, gilt es als geschafft. Die Spracherkennung startet bei jedem Schritt neu. Nach zwei Fehlversuchen oder 12 Sekunden Stille „Hör mal“ mit sehr langsamem Vorsprechen, beim zweiten Mal weiter ohne Wertung; Bestätigung durch Erwachsene möglich. Antippen des Worts liest es vor |
-| Echt oder Quatsch | Wort lesen und entscheiden: gibt es das (😊) oder nicht (👾)? |
-| Stufen | 1: einsilbig · 2: zweisilbig mit Silbenhilfe |
+| Echt oder Quatsch | Wort lesen und entscheiden: gibt es das (😊) oder nicht (👾)? Ab Stufe 2 mit zweisilbigen Wörtern; zählt nicht für den Aufstieg |
+| Stufen | 1: einsilbig · 2: zweisilbig mit Silbenhilfe · 3: zweisilbig ohne Hilfe · 4: dreisilbig mit Silbenhilfe · 5: dreisilbig ohne Hilfe. Ab Stufe 3 kommt etwa jede dritte Vorlese-Aufgabe zur Wiederholung mit einer Silbe weniger |
 | Runde | 10 Punkte oben zeigen den Stand: gold = geschafft, hellblau mit ↻ = noch mal üben (kein Rot, die App sagt nie „falsch“). Punkt antippen oder ← zum Wechseln; → erscheint erst nach einem ersten Versuch. Blaue Punkte sind am Rundenende erneut probierbar |
-| Sterne | Leiste mit 5 Sternen bis zur Spielpause 🎮, 1 Stern je Runde mit mindestens 7 goldenen Punkten (vorgezogen aus Phase 2, das Spiel folgt; Antippen der Leiste sagt, wie viele Sterne noch fehlen) |
-| Stufen-Weg | Balken auf der Startseite bis zum nächsten Sticker |
+| Sterne | Leiste mit 5 Sternen bis zur Spielpause 🎮, 1 Stern je Runde mit mindestens 7 goldenen Punkten (das Spiel folgt in Phase 2; Antippen der Leiste sagt, wie viele Sterne noch fehlen) |
+| Stufen-Weg | Balken auf der Startseite bis zum Pokal 🏆 der nächsten Stufe |
 | Pause | ⏸ hält Mikrofon, Zeit und Stimme an; automatische Pause, wenn zwei Wörter lang nichts zu hören ist oder die App in den Hintergrund geht |
 | Diagnose | Elternbereich zeigt die letzten 30 erkannten Texte und die Sprachausgabe, nur im Arbeitsspeicher; kopierbar für Rückmeldungen |
 | Elternbereich | gesperrt durch eine Malaufgabe (bei Fehleingabe bleibt die Aufgabe stehen); Laute freischalten, Stand ansehen, Stand als Datei sichern und einlesen |
@@ -40,7 +40,7 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 |---|---|---|
 | 0 | Wortliste mit Silbentrennung, Lauten und Emojis | ✅ fertig |
 | 1 | Grundversion: Stufen 1–2, Vorlesen mit Silbenhilfe, Echt oder Quatsch, Laute freischalten, Fortschrittspunkte, Sterne, Pause, Speichern mit Export, Elternsperre, Datenschutzhinweis | ✅ abgeschlossen (v1.9) |
-| 2 | Ausbau Lesen: Stufen 3–5, Sätze, Wort zu Emoji, Satz zu Emoji, Sterne, Spiel, Sticker-Album, Maskottchen | geplant |
+| 2 | Ausbau Lesen: Stufen 3–5, Sätze, Wort zu Emoji, Satz zu Emoji, Spiel (Memory), Maskottchen | 🚧 in Arbeit (v2.0: Stufen 3–5) |
 | 3 | Schreiben und Eltern: Buchstabenkacheln, Nachspuren in Lineatur 1, Lernwörter, Übersicht, alle Einstellungen | geplant |
 | 4 | bei Bedarf: eigene Laut-Aufnahmen | optional |
 
@@ -72,13 +72,14 @@ CHANGELOG.md                Änderungen je Version
 tests/erkennung.test.js     Regressionstest der Erkennung (echte Verhörer aus iPad-Tests)
 ```
 
-Bauen: `python3 build.py "1.9 (2026-12-20)"`
+Bauen: `python3 build.py "2.0 (2026-12-20)"` · Test: `node tests/erkennung.test.js`
 
 ## Versionen
 
 | Phase | Version | Stand |
 |---|---|---|
 | 1 | 1.9 | ✅ abgeschlossen, auf dem iPad abgenommen am 2026-12-20 ([Release](https://github.com/Gundula-automates/lese-lern-app/releases/tag/v1.9)) |
+| 2 | 2.0 | 🚧 in Arbeit: Stufen 3–5 |
 
 Alle Änderungen je Version stehen im [CHANGELOG](CHANGELOG.md).
 
