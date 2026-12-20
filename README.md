@@ -39,7 +39,7 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 0 | Wortliste mit Silbentrennung, Lauten und Emojis | ✅ fertig |
-| 1 | Grundversion: Stufen 1–2, Vorlesen mit Silbenhilfe, Echt oder Quatsch, Laute freischalten, Fortschrittspunkte, Sterne, Pause, Speichern mit Export, Elternsperre, Datenschutzhinweis | ✅ in Erprobung |
+| 1 | Grundversion: Stufen 1–2, Vorlesen mit Silbenhilfe, Echt oder Quatsch, Laute freischalten, Fortschrittspunkte, Sterne, Pause, Speichern mit Export, Elternsperre, Datenschutzhinweis | ✅ abgeschlossen (v1.9) |
 | 2 | Ausbau Lesen: Stufen 3–5, Sätze, Wort zu Emoji, Satz zu Emoji, Sterne, Spiel, Sticker-Album, Maskottchen | geplant |
 | 3 | Schreiben und Eltern: Buchstabenkacheln, Nachspuren in Lineatur 1, Lernwörter, Übersicht, alle Einstellungen | geplant |
 | 4 | bei Bedarf: eigene Laut-Aufnahmen | optional |
@@ -78,7 +78,7 @@ Bauen: `python3 build.py "1.9 (2026-12-20)"`
 
 | Phase | Version | Stand |
 |---|---|---|
-| 1 | 1.9 | in Erprobung auf dem iPad |
+| 1 | 1.9 | ✅ abgeschlossen, auf dem iPad abgenommen am 2026-12-20 ([Release](https://github.com/Gundula-automates/lese-lern-app/releases/tag/v1.9)) |
 
 Alle Änderungen je Version stehen im [CHANGELOG](CHANGELOG.md).
 

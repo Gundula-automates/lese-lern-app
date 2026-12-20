@@ -2,7 +2,9 @@
 
 Alle nennenswerten Änderungen an der Lese-Lern-App. Neueste Version oben.
 
-## [1.9] – 2026-12-20
+## [1.9] – 2026-12-20 – Abschluss Phase 1
+
+Auf dem iPad getestet und als Phase 1 abgenommen.
 
 ### Erkennung
 - Abgleich nach Klang statt nach Schreibung: Gehörtes und Ziel werden vor dem Vergleich lautgetreu umgeschrieben (th → t, ph → f, ck → k, tz → ts, chs/x → ks, qu → kw, äu/eu → oi, ä → e). Gleich klingende Wörter gelten damit als richtig gelesen („Matte“ = „Mathe“).
