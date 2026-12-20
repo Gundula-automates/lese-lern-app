@@ -27,10 +27,11 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 | Echt oder Quatsch | Wort lesen und entscheiden: gibt es das (😊) oder nicht (👾)? |
 | Stufen | 1: einsilbig · 2: zweisilbig mit Silbenhilfe |
 | Runde | 10 Punkte oben zeigen den Stand: gold = geschafft, hellblau mit ↻ = noch mal üben (kein Rot, die App sagt nie „falsch“). Punkt antippen oder ← zum Wechseln; → erscheint erst nach einem ersten Versuch. Blaue Punkte sind am Rundenende erneut probierbar |
-| Sterne | Leiste mit 5 Sternen bis zur Spielpause 🎮, 1 Stern je Runde mit mindestens 7 goldenen Punkten (vorgezogen aus Phase 2, das Spiel folgt) |
+| Sterne | Leiste mit 5 Sternen bis zur Spielpause 🎮, 1 Stern je Runde mit mindestens 7 goldenen Punkten (vorgezogen aus Phase 2, das Spiel folgt; Antippen der Leiste sagt, wie viele Sterne noch fehlen) |
 | Stufen-Weg | Balken auf der Startseite bis zum nächsten Sticker |
+| Pause | ⏸ hält Mikrofon, Zeit und Stimme an; automatische Pause, wenn zwei Wörter lang nichts zu hören ist oder die App in den Hintergrund geht |
 | Diagnose | Elternbereich zeigt die letzten 10 erkannten Texte, nur im Arbeitsspeicher |
-| Elternbereich | gesperrt durch eine Malaufgabe; Laute freischalten, Stand ansehen, Stand als Datei sichern und einlesen |
+| Elternbereich | gesperrt durch eine Malaufgabe (bei Fehleingabe bleibt die Aufgabe stehen); Laute freischalten, Stand ansehen, Stand als Datei sichern und einlesen |
 | Datenschutz | Hinweis beim ersten Start, alle Daten bleiben auf dem Gerät |
 
 ## Phasenplan
@@ -38,7 +39,7 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 0 | Wortliste mit Silbentrennung, Lauten und Emojis | ✅ fertig |
-| 1 | Grundversion: Stufen 1–2, Vorlesen, Echt oder Quatsch, Laute freischalten, Speichern mit Export, Elternsperre, Datenschutzhinweis. v1.1–1.3: Schrift, Vorlesen per Antippen, langsameres Vorsprechen, Fortschrittspunkte, Pfeile, Sterne-Leiste, Stufen-Weg | ✅ in Erprobung |
+| 1 | Grundversion: Stufen 1–2, Vorlesen, Echt oder Quatsch, Laute freischalten, Speichern mit Export, Elternsperre, Datenschutzhinweis. v1.1–1.4: Schrift, Vorlesen per Antippen, langsameres Vorsprechen, Fortschrittspunkte, Pfeile, Sterne-Leiste, Stufen-Weg | ✅ in Erprobung |
 | 2 | Ausbau Lesen: Stufen 3–5, Sätze, Wort zu Emoji, Satz zu Emoji, Sterne, Spiel, Sticker-Album, Maskottchen | geplant |
 | 3 | Schreiben und Eltern: Buchstabenkacheln, Nachspuren in Lineatur 1, Lernwörter, Übersicht, alle Einstellungen | geplant |
 | 4 | bei Bedarf: eigene Laut-Aufnahmen | optional |
@@ -69,12 +70,13 @@ docs/                       Screenshots
 OFL.txt                     Lizenz der Schrift
 ```
 
-Bauen: `python3 build.py "1.3 (2026-12-20)"`
+Bauen: `python3 build.py "1.4 (2026-12-20)"`
 
 ## Versionen
 
 | Version | Datum | Änderungen |
 |---|---|---|
+| 1.4 | 2026-12-20 | Pause-Knopf und automatische Pause; Mikrofon-Anzeige eindeutig; Sprechblase an der Sterne-Leiste, 🎮 ohne Dauerblinken; Elternsperre behält die Aufgabe; „ei“ in Silben richtig gesprochen |
 | 1.3 | 2026-12-20 | Erkennung robuster (leere Wiederholungen zählen nicht, flüssiges Lesen wird akzeptiert, einzelne Silbe zählt nicht als ganzes Wort); → erst nach erstem Versuch; Stern ab 7 von 10; Layout Elternbereich |
 | 1.2 | 2026-12-20 | Silbenhilfe zuverlässiger; farbige, antippbare Fortschrittspunkte; Pfeile ← →; Sterne-Leiste mit Spiel-Ziel; Stufen-Weg; Diagnose |
 | 1.1 | 2026-12-20 | Schrift ohne Haken an a, n, u; Wort antippen liest es vor; Sterne-Anzeige; „Hör mal“ sehr langsam |
