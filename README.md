@@ -15,7 +15,7 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 
 - **Nur bekannte Laute:** Ein Eintrag kommt erst dran, wenn alle seine Laute freigeschaltet sind. Mehrbuchstaben-Laute (ei, ie, au, sch, ch, st, sp …) und Umlaute gelten als eigene Laute.
 - **Silbenmethode:** Silben sind abwechselnd rot und blau. In den Stufen mit Hilfe ist nur die aktuelle Silbe kräftig, die nächste blass.
-- **Schulschrift:** Grundschrift mit rundem, einstöckigem a und I ohne Querstriche.
+- **Schulschrift:** Druckschrift mit rundem, einstöckigem a, I ohne Querstriche und a, n, u ohne Haken.
 - **Ermutigend statt prüfend:** Die Spracherkennung ist eine Hilfe, kein Schiedsrichter. Die App sagt beim Vorlesen nie „falsch“. Was sie nicht versteht, zählt weder als richtig noch als falsch.
 - **Adaptiv:** Aufstieg in die nächste Stufe bei 26 richtigen von den letzten 30 gewerteten Aufgaben.
 
@@ -23,9 +23,10 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 
 | Bereich | Umfang |
 |---|---|
-| Vorlesen | Silben und Wörter laut lesen, die App hört über die Spracherkennung zu. Bei Bedarf „Hör mal“ mit Vorsprechen, Notausgang nach zwei Versuchen, Bestätigung durch Erwachsene |
+| Vorlesen | Silben und Wörter laut lesen, die App hört über die Spracherkennung zu. Bei Bedarf „Hör mal“ mit sehr langsamem Vorsprechen, Notausgang nach zwei Versuchen, Bestätigung durch Erwachsene. Antippen des Worts liest es vor |
 | Echt oder Quatsch | Wort lesen und entscheiden: gibt es das (😊) oder nicht (👾)? |
 | Stufen | 1: einsilbig · 2: zweisilbig mit Silbenhilfe |
+| Sterne | 1 Stern je geschaffter Runde aus 10 Aufgaben, Anzeige oben rechts (vorgezogen aus Phase 2) |
 | Elternbereich | gesperrt durch eine Malaufgabe; Laute freischalten, Stand ansehen, Stand als Datei sichern und einlesen |
 | Datenschutz | Hinweis beim ersten Start, alle Daten bleiben auf dem Gerät |
 
@@ -34,7 +35,7 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 0 | Wortliste mit Silbentrennung, Lauten und Emojis | ✅ fertig |
-| 1 | Grundversion: Stufen 1–2, Vorlesen, Echt oder Quatsch, Laute freischalten, Speichern mit Export, Elternsperre, Datenschutzhinweis | ✅ in Erprobung |
+| 1 | Grundversion: Stufen 1–2, Vorlesen, Echt oder Quatsch, Laute freischalten, Speichern mit Export, Elternsperre, Datenschutzhinweis. v1.1: Schrift, Vorlesen per Antippen, Sterne-Anzeige, langsameres Vorsprechen | ✅ in Erprobung |
 | 2 | Ausbau Lesen: Stufen 3–5, Sätze, Wort zu Emoji, Satz zu Emoji, Sterne, Spiel, Sticker-Album, Maskottchen | geplant |
 | 3 | Schreiben und Eltern: Buchstabenkacheln, Nachspuren in Lineatur 1, Lernwörter, Übersicht, alle Einstellungen | geplant |
 | 4 | bei Bedarf: eigene Laut-Aufnahmen | optional |
@@ -65,7 +66,14 @@ docs/                       Screenshots
 OFL.txt                     Lizenz der Schrift
 ```
 
-Bauen: `python3 build.py "1.0 (2026-12-20)"`
+Bauen: `python3 build.py "1.1 (2026-12-20)"`
+
+## Versionen
+
+| Version | Datum | Änderungen |
+|---|---|---|
+| 1.1 | 2026-12-20 | Schrift ohne Haken an a, n, u; Wort antippen liest es vor; Sterne-Anzeige; „Hör mal“ sehr langsam |
+| 1.0 | 2026-12-20 | Grundversion (Phase 1) |
 
 ## Datenschutz
 
@@ -74,7 +82,7 @@ Die Spracherkennung von Safari schickt die Sprache in der Regel zur Auswertung a
 
 ## Lizenzen
 
-- Schrift: [Playwrite DE Grund](https://github.com/TypeTogether/Playwrite), © 2023 The Playwrite Project Authors, SIL Open Font License 1.1 (`OFL.txt`).
+- Schrift: „Schulschrift“, ein auf die benötigten Zeichen reduzierter Ableger von [ABeeZee](https://github.com/googlefonts/abeezee), © 2011 The ABeeZee Project Authors, SIL Open Font License 1.1 (`OFL.txt`). Wegen des reservierten Schriftnamens trägt der Ableger einen eigenen Namen.
 - Emojis: Systemschrift des Geräts.
 
 ## Entstehung

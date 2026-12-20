@@ -7,9 +7,9 @@
 <title>Lesen lernen</title>
 <!--
   Lese-Lern-App, Phase 1 (Grundversion), Version __VERSION__
-  Schrift: Playwrite DE Grund, Copyright 2023 The Playwrite Project Authors
-  (https://github.com/TypeTogether/Playwrite), SIL Open Font License 1.1, siehe OFL.txt im Repository.
-  Die Schrift ist auf die benötigten Zeichen reduziert und eingebettet; es wird nichts von fremden Servern geladen.
+  Schrift: abgeleitet von ABeeZee, Copyright 2011 The ABeeZee Project Authors
+  (https://github.com/googlefonts/abeezee), SIL Open Font License 1.1, siehe OFL.txt im Repository.
+  Auf die benötigten Zeichen reduziert und als „Schulschrift“ eingebettet; es wird nichts von fremden Servern geladen.
 -->
 <style>
 @font-face{font-family:"Schulschrift";src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:400;font-style:normal;font-display:block}
@@ -22,6 +22,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .screen.on{display:flex}
 .topbar{position:absolute;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .rund{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);font-size:30px;display:flex;align-items:center;justify-content:center}
+.rechts{display:flex;gap:12px;align-items:center}
+.sterne{background:#fff;border-radius:999px;height:64px;padding:0 22px;box-shadow:0 2px 6px rgba(0,0,0,.15);font-size:30px;display:flex;align-items:center;gap:8px}
+.sterne.neu{animation:hopp .6s}
+@keyframes hopp{50%{transform:scale(1.25)}}
 .pille{background:#fff;border-radius:999px;padding:10px 20px;box-shadow:0 2px 6px rgba(0,0,0,.12);font-size:22px}
 /* Start */
 #start h1{font-size:64px;margin:0 0 8px}
@@ -35,6 +39,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .fortschritt i.ok{background:#fbbf24}
 .fortschritt i.akt{outline:3px solid #fbbf24}
 .wort{font-size:150px;line-height:1.25;white-space:nowrap;display:flex;align-items:baseline;justify-content:center;min-height:200px}
+.wort{cursor:pointer}
 .wort span{transition:opacity .25s,color .25s}
 .wort .r{color:var(--rot)} .wort .b{color:var(--blau)}
 .wort .blass{opacity:.25}
@@ -80,6 +85,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .kachel.an{background:#dcfce7;border-color:#22c55e}
 .reihe{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .reihe button{background:#f3f4f6;border-radius:12px;padding:12px 18px;font-size:17px}
+.reihe button.knopf{background:var(--blau);color:#fff;padding:18px 36px;font-size:26px}
+.reihe button.knopf.hell{background:#fff;color:var(--text)}
 .reihe button.akt{background:#dbeafe;outline:2px solid var(--blau)}
 .warn{background:#fef3c7;border-radius:12px;padding:12px 16px;font-size:17px}
 .info{color:var(--grau);font-size:16px}
@@ -95,7 +102,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <section id="start" class="screen">
   <div class="topbar">
     <button class="rund" id="tonKnopf" aria-label="Ton an oder aus">🔊</button>
-    <button class="rund" id="elternKnopf" aria-label="Elternbereich">⚙️</button>
+    <div class="rechts"><div class="sterne" aria-label="Sterne">⭐ <span class="sternZahl">0</span></div><button class="rund" id="elternKnopf" aria-label="Elternbereich">⚙️</button></div>
   </div>
   <h1 class="schul">Lesen</h1>
   <div class="stufe" id="stufeAnzeige"></div>
@@ -110,7 +117,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   <div class="topbar">
     <button class="rund" data-heim aria-label="Zurück">🏠</button>
     <div class="fortschritt" id="fortV"></div>
-    <button class="rund" data-ton aria-label="Ton an oder aus">🔊</button>
+    <div class="rechts"><div class="sterne" aria-label="Sterne">⭐ <span class="sternZahl">0</span></div><button class="rund" data-ton aria-label="Ton an oder aus">🔊</button></div>
   </div>
   <div class="wort schul" id="wortV"></div>
   <div class="status" id="statusV"></div>
@@ -123,7 +130,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   <div class="topbar">
     <button class="rund" data-heim aria-label="Zurück">🏠</button>
     <div class="fortschritt" id="fortE"></div>
-    <button class="rund" data-ton aria-label="Ton an oder aus">🔊</button>
+    <div class="rechts"><div class="sterne" aria-label="Sterne">⭐ <span class="sternZahl">0</span></div><button class="rund" data-ton aria-label="Ton an oder aus">🔊</button></div>
   </div>
   <div class="wort schul" id="wortE"></div>
   <div class="eq">
@@ -135,6 +142,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 
 <!-- Rundenende -->
 <section id="ende" class="screen">
+  <div class="rechts" style="position:absolute;top:max(12px,env(safe-area-inset-top));right:16px"><div class="sterne" aria-label="Sterne">⭐ <span class="sternZahl">0</span></div></div>
   <div class="gross" id="endeIcon">🎉</div>
   <p id="endeText" class="schul"></p>
   <div class="reihe" style="justify-content:center">
@@ -238,7 +246,7 @@ function neuerStand() {
     version: 1, datenschutzGesehen: false, ton: true, stufe: 1,
     laute: LAUTE.filter(l => l.start).map(l => l.key),
     ergebnisse: { "1": [], "2": [] },   // true/false je gezählter Aufgabe
-    geuebt: 0, letzterExport: null, gesehen: {}
+    geuebt: 0, sterne: 0, letzterExport: null, gesehen: {}
   };
 }
 let stand;
@@ -335,6 +343,8 @@ function sprich(text, tempo) {
   });
 }
 function silbeSprechbar(s) { return s.toLowerCase(); }
+const TEMPO_LANGSAM = 0.45;   // „Hör mal“: sehr langsam und deutlich
+const TEMPO_ANTIPPEN = 0.55;  // Wort antippen
 
 /* ---------- Spracherkennung ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -440,11 +450,15 @@ function setzeHilfe(el, aktuell) {
 function zeige(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
 }
+function sterneAnzeigen(neu) {
+  document.querySelectorAll(".sternZahl").forEach(el => el.textContent = stand.sterne || 0);
+  if (neu) document.querySelectorAll(".sterne").forEach(el => { el.classList.remove("neu"); void el.offsetWidth; el.classList.add("neu"); });
+}
 function tonSymbol() { document.querySelectorAll("#tonKnopf,[data-ton]").forEach(b => b.textContent = stand.ton ? "🔊" : "🔇"); }
 function startAnzeigen() {
   beendeUebung();
   document.getElementById("stufeAnzeige").textContent = "Stufe " + stand.stufe;
-  tonSymbol();
+  tonSymbol(); sterneAnzeigen();
   zeige("start");
 }
 function fortschritt(el, nr) {
@@ -479,6 +493,7 @@ function rundeStarten(art) {
     return;
   }
   aktuelleUebung = { art, nr: 0, inRunde: new Set(), pool, poolQ, richtig: 0 };
+  sterneAnzeigen();
   if (art === "vorlesen") { zeige("vorlesen"); naechsteVorlesen(); }
   else { zeige("eq"); naechsteEQ(); }
 }
@@ -494,7 +509,8 @@ function rundenEnde() {
   const art = aktuelleUebung.art;
   beendeUebung();
   pruefeAufstieg();
-  let icon = "🎉", text = "Super gelesen! Die Runde ist geschafft.";
+  stand.sterne = (stand.sterne || 0) + 1; speichern();
+  let icon = "⭐", text = "Super gelesen! Du bekommst einen Stern.";
   if (aufgestiegen === "neu") { icon = "🏆"; text = "Toll! Du bist jetzt auf Stufe " + stand.stufe + "."; }
   else if (aufgestiegen === "max") { icon = "🏆"; text = "Toll! Stufe " + stand.stufe + " ist geschafft. Bald kommen neue Stufen."; }
   aufgestiegen = null;
@@ -502,6 +518,7 @@ function rundenEnde() {
   document.getElementById("endeText").textContent = text;
   document.getElementById("nochmal").dataset.art = art;
   zeige("ende");
+  sterneAnzeigen(true);
   sprich(text, 0.9);
 }
 
@@ -511,7 +528,7 @@ function naechsteVorlesen() {
   const u = aktuelleUebung;
   const e = waehle(u.pool, u.inRunde);
   u.inRunde.add(e.id); merkeGesehen(e);
-  u.eintrag = e; u.silbe = 0; u.versuche = 0; u.hilfeGenutzt = false; u.fehlversuchFinal = 0; u.gesperrt = false; u.uebersprungen = false;
+  u.eintrag = e; u.silbe = 0; u.versuche = 0; u.hilfeGenutzt = false; u.fehlversuchFinal = 0; u.gesperrt = false; u.uebersprungen = false; u.vorgelesen = false; u.hoertNicht = false;
   u.hilfe = stand.stufe === 2 && e.silben.length > 1;
   u.statusText = u.hilfe ? "Lies Silbe für Silbe." : "Lies vor.";
   u.basisAufgabe = merkeBasis(); u.basisSilbe = u.basisAufgabe;
@@ -535,7 +552,7 @@ function nurNeu(texte, index, basis) {
 }
 function zielJetzt(u) { return u.hilfe ? u.eintrag.silben[u.silbe] : u.eintrag.wort; }
 function gehoert(alleTexte, final, index) {
-  const u = aktuelleUebung; if (!u || u.art !== "vorlesen" || u.gesperrt) return;
+  const u = aktuelleUebung; if (!u || u.art !== "vorlesen" || u.gesperrt || u.hoertNicht) return;
   const seitAufgabe = nurNeu(alleTexte, index, u.basisAufgabe);
   const seitSilbe = nurNeu(alleTexte, index, u.basisSilbe);
   // ganzes Wort erkannt: alle Silben geschafft
@@ -555,15 +572,15 @@ function erkannt(ganzesWort) {
     clearTimeout(u.timer); u.timer = setTimeout(nichtErkannt, WARTEZEIT_MS);
     return;
   }
-  aufgabeAbschliessen(!u.uebersprungen);
+  aufgabeAbschliessen(!u.uebersprungen && !u.vorgelesen, true);
 }
-function aufgabeAbschliessen(zaehltRichtig) {
+function aufgabeAbschliessen(zaehltRichtig, loben) {
   const u = aktuelleUebung; if (!u || u.gesperrt) return;
   u.gesperrt = true; clearTimeout(u.timer);
   const el = document.getElementById("wortV");
   setzeHilfe(el, 99);
-  if (zaehltRichtig) {
-    ergebnis(true);
+  if (zaehltRichtig) ergebnis(true);
+  if (zaehltRichtig || loben) {
     const r = el.getBoundingClientRect(); lob(r.left + r.width / 2 - 30, r.top - 20);
   }
   setTimeout(() => { if (aktuelleUebung === u) aufgabeFertig(); }, 1100);
@@ -578,17 +595,24 @@ async function nichtErkannt() {
     weiterOhneWertung();
     return;
   }
-  // "Hör mal" und vorsprechen
+  // "Hör mal" und sehr langsam vorsprechen
   u.gesperrt = true;
-  erkennung.stoppen();
-  const st = document.getElementById("statusV");
-  st.textContent = "Hör mal …";
-  await sprich("Hör mal.", 0.9);
-  await sprich(silbeSprechbar(zielJetzt(u)), 0.7);
+  document.getElementById("statusV").textContent = "Hör mal …";
+  await vorsprechen(u, ["Hör mal.", 0.9], [silbeSprechbar(zielJetzt(u)), TEMPO_LANGSAM]);
   if (aktuelleUebung !== u) return;
   u.gesperrt = false; u.fehlversuchFinal = 0;
   u.statusText = "Jetzt du!";
   zuhoeren();
+}
+// Spricht, ohne dass die Spracherkennung die Computerstimme als Antwort wertet
+async function vorsprechen(u, ...teile) {
+  u.hoertNicht = true;
+  clearTimeout(u.timer);
+  for (const [text, tempo] of teile) { await sprich(text, tempo); if (aktuelleUebung !== u) return; }
+  await new Promise(r => setTimeout(r, 500));
+  if (aktuelleUebung !== u) return;
+  u.basisAufgabe = merkeBasis(); u.basisSilbe = u.basisAufgabe;
+  u.hoertNicht = false;
 }
 function weiterOhneWertung() {
   const u = aktuelleUebung;
@@ -601,11 +625,17 @@ function weiterOhneWertung() {
   }
   aufgabeAbschliessen(false);
 }
-document.getElementById("wortV").addEventListener("click", ev => {
-  // Kind tippt auf die Silbe: weiter (Notausgang)
-  const u = aktuelleUebung; if (!u || u.art !== "vorlesen" || u.gesperrt) return;
-  u.uebersprungen = true;
-  weiterOhneWertung();
+document.getElementById("wortV").addEventListener("click", async () => {
+  // Kind tippt auf das Wort: es wird langsam vorgelesen (die Aufgabe zählt dann nicht)
+  const u = aktuelleUebung; if (!u || u.art !== "vorlesen" || u.gesperrt || u.hoertNicht) return;
+  u.vorgelesen = true;
+  await vorsprechen(u, [u.eintrag.typ === "Silbe" ? silbeSprechbar(u.eintrag.wort) : u.eintrag.wort, TEMPO_ANTIPPEN]);
+  if (aktuelleUebung !== u || u.gesperrt) return;
+  zuhoeren();
+});
+document.getElementById("wortE").addEventListener("click", () => {
+  const u = aktuelleUebung; if (!u || u.art !== "eq") return;
+  sprich(u.eintrag.wort, TEMPO_ANTIPPEN);
 });
 document.getElementById("micKnopf").addEventListener("click", () => {
   const u = aktuelleUebung; if (!u) return;
