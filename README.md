@@ -30,7 +30,7 @@ Sie verwendet nur Laute, die das Kind schon kennt, und wird schwerer, sobald ein
 | Sterne | Leiste mit 5 Sternen bis zur Spielpause 🎮, 1 Stern je Runde mit mindestens 7 goldenen Punkten (vorgezogen aus Phase 2, das Spiel folgt; Antippen der Leiste sagt, wie viele Sterne noch fehlen) |
 | Stufen-Weg | Balken auf der Startseite bis zum nächsten Sticker |
 | Pause | ⏸ hält Mikrofon, Zeit und Stimme an; automatische Pause, wenn zwei Wörter lang nichts zu hören ist oder die App in den Hintergrund geht |
-| Diagnose | Elternbereich zeigt die letzten 10 erkannten Texte, nur im Arbeitsspeicher |
+| Diagnose | Elternbereich zeigt die letzten 30 erkannten Texte und die Sprachausgabe, nur im Arbeitsspeicher; kopierbar für Rückmeldungen |
 | Elternbereich | gesperrt durch eine Malaufgabe (bei Fehleingabe bleibt die Aufgabe stehen); Laute freischalten, Stand ansehen, Stand als Datei sichern und einlesen |
 | Datenschutz | Hinweis beim ersten Start, alle Daten bleiben auf dem Gerät |
 
@@ -69,15 +69,16 @@ src/schrift/                Schrift, auf die benötigten Zeichen reduziert
 docs/                       Screenshots
 OFL.txt                     Lizenz der Schrift
 CHANGELOG.md                Änderungen je Version
+tests/erkennung.test.js     Regressionstest der Erkennung (echte Verhörer aus iPad-Tests)
 ```
 
-Bauen: `python3 build.py "1.6 (2026-12-20)"`
+Bauen: `python3 build.py "1.7 (2026-12-20)"`
 
 ## Versionen
 
 | Phase | Version | Stand |
 |---|---|---|
-| 1 | 1.6 | in Erprobung auf dem iPad |
+| 1 | 1.7 | in Erprobung auf dem iPad |
 
 Alle Änderungen je Version stehen im [CHANGELOG](CHANGELOG.md).
 

@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .weg .balken i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:11px}
 .weg .sticker{font-size:44px}
 .weg .sticker.grau{filter:grayscale(1);opacity:.35}
-.diagnose{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#f9fafb;border-radius:10px;padding:10px 14px;white-space:pre-wrap;min-height:40px}
+.diagnose{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#f9fafb;border-radius:10px;padding:10px 14px;white-space:pre-wrap;min-height:40px;max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .wort{font-size:150px;line-height:1.25;white-space:nowrap;display:flex;align-items:baseline;justify-content:center;min-height:200px}
 .wort{cursor:pointer}
 .wort span{transition:opacity .25s,color .25s}
@@ -224,9 +224,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
     <li>Siri muss eingeschaltet sein (Einstellungen → Siri).</li>
     <li>Damit Safari nicht jedes Mal nach dem Mikrofon fragt: Einstellungen → Apps → Safari → Mikrofon → Erlauben.</li>
   </ul>
-  <p><b>Diagnose:</b> Was die Spracherkennung zuletzt gehört hat (nur solange die App offen ist, wird nicht gespeichert).</p>
+  <p><b>Diagnose:</b> Was die Spracherkennung zuletzt gehört hat, die letzten 30 Einträge (nur solange die App offen ist, wird nicht gespeichert).</p>
   <div class="diagnose" id="diagnose">Noch nichts gehört.</div>
-  <div class="reihe" style="margin-top:12px"><button id="datenschutzZeigen">Datenschutzhinweis anzeigen</button></div>
+  <div class="reihe" style="margin-top:12px"><button id="diagnoseKopieren">📋 Diagnose kopieren</button><button id="datenschutzZeigen">Datenschutzhinweis anzeigen</button></div>
   <div class="zeile" style="justify-content:center;margin-top:24px"><button class="knopf hell" data-heim>Elternbereich schließen</button></div>
   <p class="info" style="margin-top:16px">Version __VERSION__</p>
 </section>
@@ -387,16 +387,22 @@ function stimmeWaehlen() {
   stimme = de.find(v => /de-DE/i.test(v.lang) && v.localService) || de.find(v => /de-DE/i.test(v.lang)) || de[0] || null;
 }
 if (window.speechSynthesis) { stimmeWaehlen(); speechSynthesis.onvoiceschanged = stimmeWaehlen; }
+// Liefert "gesprochen", "stumm" (Safari hat nicht angefangen) oder "Ton aus"
 function sprich(text, tempo) {
   return new Promise(resolve => {
-    if (!stand.ton || !window.speechSynthesis) return resolve();
+    if (!stand.ton || !window.speechSynthesis) return resolve("Ton aus");
+    // Hängende Warteschlange leeren, sonst bleibt Safari manchmal stumm
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    if (speechSynthesis.paused) speechSynthesis.resume();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "de-DE"; if (stimme) u.voice = stimme;
     u.rate = tempo || 0.8; u.pitch = 1.05;
-    let fertig = false;
-    const ende = () => { if (!fertig) { fertig = true; resolve(); } };
+    let fertig = false, gestartet = false;
+    const ende = () => { if (!fertig) { fertig = true; resolve(gestartet ? "gesprochen" : "stumm"); } };
+    u.onstart = () => { gestartet = true; };
     u.onend = ende; u.onerror = ende;
     setTimeout(ende, 4000 + text.length * 250);
+    sprich.letzte = u;   // Safari verliert sonst gelegentlich das Objekt und meldet nie „fertig“
     speechSynthesis.speak(u);
   });
 }
@@ -488,6 +494,14 @@ function lev(a, b) {
     d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return d[a.length][b.length];
 }
+function klasse(x) { return x.replace(/d/g, "t").replace(/b/g, "p").replace(/g/g, "k").replace(/z/g, "s").replace(/[vw]/g, "f"); }
+// Lautgruppen für den Endkonsonanten einer Silbe
+function lautgruppe(c) {
+  if (/[mn]/.test(c)) return "nasal";
+  if (/[ptkbdg]/.test(c)) return "plosiv";
+  if (/[fvwszßc]/.test(c)) return "reibe";
+  return c;
+}
 // Bekannte Verhörer von Safari, aus der Diagnose gesammelt (normalisierte Schreibung)
 const AUSNAHMEN = { ei: ["hi", "high"] };
 // Silben, die mit einem Vokal anfangen: ein gehörtes „h“ davor zählt nicht („Hei“ = „Ei“)
@@ -497,19 +511,18 @@ function passt(gehoert, ziel) {
   const h = norm(gehoert); if (!h) return false;
   const toks = h.split(" ");
   if (AUSNAHMEN[z] && toks.some(t => AUSNAHMEN[z].includes(t))) return true;
-  const ohneLeer = toks.join("");
-  if (ohneLeer.includes(z)) return true;
+  // In Teile zerhörte Wörter („to ma te“) zusammensetzen; nur bei längeren Zielen, sonst steckt „te“ in „Tochter“
+  const zz = z.replace(/ /g, "");
+  if (zz.length >= 4 && toks.join("").includes(zz)) return true;
   return toks.some(t => {
     if (t === z) return true;
-    if (z.length <= 3) {
-      t = ohneHauch(t, z);
-      // kurze Silben: nur ähnlich klingende Konsonanten verwechseln dürfen (d/t, b/p, g/k, s/z, f/w/v; m und n bleiben getrennt)
-      const k = x => x.replace(/d/g, "t").replace(/b/g, "p").replace(/g/g, "k").replace(/z/g, "s").replace(/[vw]/g, "f");
-      return k(t) === k(z) || k(t).startsWith(k(z));
-    }
+    // kurze Ziele: nur genauer Treffer, ähnlich klingende Konsonanten erlaubt (d/t, b/p, g/k, s/z, f/w/v; m und n bleiben getrennt)
+    if (z.length <= 3) return klasse(ohneHauch(t, z)) === klasse(z);
     // so viele Vokalgruppen wie das Ziel: eine einzelne Silbe („Mit“) gilt nicht als ganzes Wort („Mitte“)
     const vg = x => (x.match(/[aeiouäöü]+/g) || []).length;
-    return vg(t) >= vg(z) && Math.abs(t.length - z.length) <= 1 && lev(t, z) <= Math.floor(z.length / 4) + 1;
+    const erlaubt = z.length <= 5 ? 1 : 2;   // „Ernte“ ≠ „Ende“
+    const anlaut = klasse(ohneHauch(t, z))[0] === klasse(z)[0];   // der Anlaut muss stimmen („Passe“ ≠ „Tasse“)
+    return anlaut && vg(t) >= vg(z) && Math.abs(t.length - z.length) <= 1 && lev(t, z) <= erlaubt;
   });
 }
 
@@ -756,21 +769,32 @@ function nurNeu(texte, index, basis) {
 function zielJetzt(u) { return u.hilfe ? u.eintrag.silben.slice(0, u.silbe + 1).join("") : u.eintrag.wort; }
 // Erste Silbe großzügig: Safari macht aus Silben gern Wörter („Ro“ → „Rose“, „Ham“ → „Hand“).
 // Es zählt, wenn das Gehörte mit dem Anlaut und dem Vokal der Silbe beginnt.
+// Hat die Silbe einen Endkonsonanten, muss der gehörte aus derselben Lautgruppe sein („Ham“ = „Hand“, „Tin“ ≠ „Tief“).
 function anfangPasst(gehoert, silbe) {
   const z = norm(silbe), m = z.match(/^[^aeiouäöü]*[aeiouäöü]+/); if (!m) return false;
-  const k = x => x.replace(/d/g, "t").replace(/b/g, "p").replace(/g/g, "k").replace(/z/g, "s").replace(/[vw]/g, "f");
-  return norm(gehoert).split(" ").some(t => k(ohneHauch(t, z)).startsWith(k(m[0])));
+  const anfang = klasse(m[0]), ende = z[m[0].length];
+  return norm(gehoert).split(" ").some(t => {
+    t = klasse(ohneHauch(t, z));
+    if (!t.startsWith(anfang)) return false;
+    if (!ende) return true;
+    const danach = t[anfang.length];
+    return !!danach && lautgruppe(danach) === lautgruppe(klasse(ende));
+  });
 }
 function silbePasst(u, t) {
   if (passt(t, zielJetzt(u))) return true;
   if (u.silbe === 0) return anfangPasst(t, u.eintrag.silben[0]);
-  return passt(t, u.eintrag.silben[u.silbe]);   // Kind liest nur die neue Silbe: zählt auch
+  return passt(t, u.eintrag.silben[u.silbe]);   // Kind liest nur die neue Silbe: zählt nur bei genauem Treffer
 }
 const diagnoseListe = [];
+function diagnoseZeile(text) {
+  diagnoseListe.unshift(new Date().toLocaleTimeString("de-DE") + "  " + text);
+  if (diagnoseListe.length > 30) diagnoseListe.pop();
+}
 function diagnose(ziel, text, art) {
   const zeit = new Date().toLocaleTimeString("de-DE");
   diagnoseListe.unshift(zeit + "  Ziel „" + ziel + "“  gehört „" + text.trim() + "“  " + art);
-  if (diagnoseListe.length > 10) diagnoseListe.pop();
+  if (diagnoseListe.length > 30) diagnoseListe.pop();
 }
 function gehoert(alleTexte, final, index) {
   const u = aktuelleUebung; if (!u || u.art !== "vorlesen" || u.gesperrt || u.hoertNicht) return;
@@ -780,7 +804,8 @@ function gehoert(alleTexte, final, index) {
   if (!seitSilbe.some(t => t.trim()) && !seitAufgabe.some(t => t.trim())) return;
   u.etwasGehoert = true; u.stille = 0; stilleUhr(u);
   // Ganzes Wort erkannt: geschafft (flüssiges Lesen geht vor; die App ist Hilfe, kein Schiedsrichter)
-  let treffer = seitAufgabe.find(t => passt(t, u.eintrag.wort));
+  const einzelSilbe = u.eintrag.typ === "Silbe" && u.eintrag.silben.length === 1;   // „Ro“ darf als „Rose“ gehört werden
+  let treffer = seitAufgabe.find(t => passt(t, u.eintrag.wort) || (einzelSilbe && anfangPasst(t, u.eintrag.wort)));
   if (treffer !== undefined) { diagnose(u.eintrag.wort, treffer, "✓"); erkannt(true); return; }
   treffer = u.hilfe ? seitSilbe.find(t => silbePasst(u, t)) : undefined;
   if (treffer !== undefined) { diagnose(zielJetzt(u), treffer, "✓"); erkannt(false); return; }
@@ -846,11 +871,19 @@ async function nichtErkannt() {
   zuhoeren();
 }
 // Spricht, ohne dass die Spracherkennung die Computerstimme als Antwort wertet
+// Das Zuhören wird vorher beendet: Mikrofon und Sprachausgabe gleichzeitig machen Safari auf dem iPad oft stumm.
 async function vorsprechen(u, ...teile) {
-  u.hoertNicht = true; zeigeMic();
+  u.hoertNicht = true;
   clearTimeout(u.timer);
+  erkennung.stoppen(); zeigeMic();
   const ladung = u.ladung;
-  for (const [text, tempo] of teile) { await sprich(text, tempo); if (aktuelleUebung !== u || u.ladung !== ladung) return; }
+  await new Promise(r => setTimeout(r, 300));
+  if (aktuelleUebung !== u || u.ladung !== ladung) return;
+  for (const [text, tempo] of teile) {
+    const ergebnis = await sprich(text, tempo);
+    diagnoseZeile("🔊 „" + text + "“  " + ergebnis);
+    if (aktuelleUebung !== u || u.ladung !== ladung) return;
+  }
   await new Promise(r => setTimeout(r, 500));
   if (aktuelleUebung !== u || u.ladung !== ladung) return;
   u.basisAufgabe = merkeBasis(); u.basisSilbe = u.basisAufgabe;
@@ -947,6 +980,20 @@ document.getElementById("datenschutzOk").addEventListener("click", () => {
   stimmeWaehlen();
 });
 document.getElementById("datenschutzZeigen").addEventListener("click", () => oeffne("datenschutz"));
+// Diagnose in die Zwischenablage (zum Einfügen in eine Nachricht); gespeichert wird nichts
+document.getElementById("diagnoseKopieren").addEventListener("click", async ev => {
+  const knopf = ev.currentTarget;
+  const text = "Lese-Lern-App, Version " + VERSION + "\n" + (diagnoseListe.length ? diagnoseListe.join("\n") : "Noch nichts gehört.");
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    ta.remove();
+  }
+  knopf.textContent = ok ? "✓ Kopiert" : "Kopieren nicht möglich";
+  setTimeout(() => { knopf.textContent = "📋 Diagnose kopieren"; }, 2000);
+});
 
 /* Elternsperre: Malaufgabe */
 let sperreLoesung = 0, sperreText = "";

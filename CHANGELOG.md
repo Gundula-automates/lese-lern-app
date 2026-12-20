@@ -2,6 +2,22 @@
 
 Alle nennenswerten Änderungen an der Lese-Lern-App. Neueste Version oben.
 
+## [1.7] – 2026-12-20
+
+### Erkennung (genauer, geprüft gegen alle bisherigen Diagnose-Protokolle)
+- Kurze Ziele und die neue Silbe beim Zusammenziehen zählen nur noch bei genauem Treffer, nicht mehr, wenn sie irgendwo im Gehörten stecken („Torte“ ≠ „Tochter“, „eine“ ≠ „Nein“, „Tinte“ ≠ „Test“).
+- Erste Silbe: Hat sie einen Endkonsonanten, muss der gehörte aus derselben Lautgruppe stammen („Ham“ = „Hand“, „Tin“ ≠ „Tief“).
+- Wörter bis fünf Buchstaben dürfen nur noch in einem Laut abweichen („Ernte“ ≠ „Ende“), und der Anlaut muss stimmen („Tasse“ ≠ „Passe“).
+- Aufgaben aus einem Buchstaben zählen nur bei genau diesem Laut („O“ ≠ „So“).
+
+### Behoben
+- „Hör mal“ blieb manchmal stumm: Die App beendet jetzt das Zuhören, bevor sie spricht, und leert eine hängende Sprachwarteschlange.
+
+### Elternbereich
+- Regressionstest `tests/erkennung.test.js` mit 43 echten Fällen aus den iPad-Tests.
+- Diagnose zeigt die letzten 30 Einträge in einem scrollbaren Feld, inklusive Protokoll der Sprachausgabe (🔊 gesprochen/stumm).
+- Knopf „Diagnose kopieren“ legt den Text in die Zwischenablage. Gespeichert wird nichts.
+
 ## [1.6] – 2026-12-20
 
 ### Geändert
